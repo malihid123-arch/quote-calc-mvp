@@ -32,46 +32,51 @@
         var(--bg);
       color: var(--ink);
       line-height: 1.5;
-      padding: 16px 14px 96px;
+      padding: 14px 12px 112px;
       min-height: 100vh;
     }
 
-    .container { max-width: 1040px; margin: 0 auto; }
+    .container { max-width: 1020px; margin: 0 auto; }
 
     /* Header */
     .topbar {
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
+      flex-direction: column;
       gap: 12px;
       margin-bottom: 12px;
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 18px;
-      padding: 14px 18px;
+      padding: 14px 16px;
       box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
     }
-    .brand-lockup { display: flex; align-items: center; gap: 12px; }
+    .topbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-lockup { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1 1 220px; }
     .logo-mark {
-      width: 46px;
-      height: 46px;
+      width: 44px;
+      height: 44px;
       border-radius: 14px;
       background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);
       display: grid;
       place-items: center;
       border: 1px solid rgba(94, 234, 212, 0.55);
-      box-shadow: 0 0 20px rgba(20, 184, 166, 0.28);
+      box-shadow: 0 0 20px rgba(20, 184, 166, 0.25);
       flex-shrink: 0;
     }
     .brand-title {
       margin: 0;
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: 900;
       letter-spacing: -0.02em;
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
     .brand-dot {
       width: 8px;
@@ -80,29 +85,32 @@
       background: var(--neon);
       box-shadow: 0 0 12px rgba(20, 184, 166, 0.7);
     }
-    .brand-sub { margin: 1px 0 0; font-size: 0.85rem; color: var(--muted); }
+    .brand-sub { margin: 2px 0 0; font-size: 0.83rem; color: var(--muted); }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-    /* Navigation */
+    /* Navigation - Mobile Safe */
     .nav {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(120px, 1fr));
+      display: flex;
       gap: 6px;
       padding: 6px;
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 16px;
       margin-bottom: 14px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
     }
+    .nav::-webkit-scrollbar { display: none; }
     .nav-btn {
+      flex: 1 0 auto;
       border: 1px solid transparent;
       background: transparent;
       color: var(--muted);
-      padding: 10px 12px;
+      padding: 10px 14px;
       border-radius: 11px;
       font-weight: 800;
-      font-size: 0.92rem;
+      font-size: 0.89rem;
       cursor: pointer;
       white-space: nowrap;
       transition: all 0.16s ease;
@@ -133,18 +141,18 @@
       padding-bottom: 14px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.14);
     }
-    .hero-label { font-size: 0.84rem; color: #cbd5e1; }
+    .hero-label { font-size: 0.83rem; color: #cbd5e1; }
     .hero-price {
-      font-size: clamp(2.1rem, 5vw, 2.7rem);
+      font-size: clamp(2.05rem, 6vw, 2.65rem);
       font-weight: 900;
       color: var(--glow);
       text-shadow: 0 0 24px rgba(94, 234, 212, 0.42);
       line-height: 1.05;
     }
-    .hero-sub { font-size: 0.9rem; color: #e2e8f0; margin-top: 4px; }
-    .pills { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+    .hero-sub { font-size: 0.89rem; color: #e2e8f0; margin-top: 4px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .pill {
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       font-weight: 700;
       padding: 4px 11px;
       border-radius: 999px;
@@ -159,7 +167,7 @@
       padding: 0;
       list-style: none;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
       gap: 8px;
       font-size: 0.85rem;
       color: #f1f5f9;
@@ -167,7 +175,7 @@
     .breakdown li {
       background: rgba(255, 255, 255, 0.09);
       border: 1px solid rgba(255, 255, 255, 0.12);
-      padding: 8px 11px;
+      padding: 9px 12px;
       border-radius: 11px;
     }
 
@@ -176,7 +184,7 @@
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 18px;
-      padding: 20px;
+      padding: 18px;
       margin-bottom: 14px;
       box-shadow: 0 5px 18px rgba(15, 23, 42, 0.04);
     }
@@ -185,12 +193,12 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       margin-bottom: 14px;
       padding-bottom: 10px;
       border-bottom: 1px solid var(--line);
     }
-    .card-title { margin: 0; font-size: 1.06rem; font-weight: 800; color: var(--ink); }
+    .card-title { margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--ink); }
     .card-note { font-size: 0.82rem; color: var(--muted); }
 
     .trade-picker {
@@ -199,7 +207,7 @@
       gap: 10px;
       margin-bottom: 14px;
     }
-    @media (max-width: 600px) { .trade-picker { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) { .trade-picker { grid-template-columns: 1fr; } }
     .trade-btn {
       border: 1.5px solid var(--line);
       background: var(--surface-soft);
@@ -209,7 +217,7 @@
       text-align: right;
       cursor: pointer;
       font-weight: 800;
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       transition: all 0.15s ease;
     }
     .trade-btn span { display: block; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-top: 2px; }
@@ -295,7 +303,7 @@
 
     .table-wrap { overflow-x: auto; margin-top: 10px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { border-bottom: 1px solid var(--line); padding: 10px; text-align: right; }
+    th, td { border-bottom: 1px solid var(--line); padding: 10px; text-align: right; white-space: nowrap; }
     th { color: var(--muted); font-size: 0.82rem; font-weight: 700; background: var(--surface-soft); }
 
     .summary-box {
@@ -314,23 +322,23 @@
     /* Floating AI Chat Widget */
     .ai-fab {
       position: fixed;
-      left: 18px;
-      bottom: 18px;
+      left: 14px;
+      bottom: 14px;
       z-index: 60;
       border-radius: 999px;
-      padding: 12px 18px;
+      padding: 11px 16px;
       background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);
       color: var(--glow);
       border: 1px solid rgba(94, 234, 212, 0.55);
       box-shadow: 0 10px 28px rgba(15, 23, 42, 0.28), 0 0 22px rgba(20, 184, 166, 0.32);
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       font-weight: 800;
     }
     .ai-drawer {
       position: fixed;
-      left: 18px;
-      bottom: 76px;
-      width: min(370px, calc(100vw - 36px));
+      left: 14px;
+      bottom: 68px;
+      width: min(360px, calc(100vw - 28px));
       z-index: 60;
       background: var(--surface);
       border: 1px solid var(--line);
@@ -349,9 +357,9 @@
       justify-content: space-between;
       align-items: center;
     }
-    .ai-head strong { font-size: 0.95rem; color: var(--glow); }
+    .ai-head strong { font-size: 0.93rem; color: var(--glow); }
     .ai-body {
-      height: 250px;
+      height: 240px;
       overflow-y: auto;
       padding: 12px;
       background: var(--surface-soft);
@@ -377,28 +385,30 @@
 <body>
   <div class="container">
     <header class="topbar">
-      <div class="brand-lockup">
-        <div class="logo-mark" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
-            <path d="M6 22L13 9L18.5 17.5L26 7" stroke="#5eead4" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="26" cy="7" r="2.8" fill="#5eead4"/>
-            <path d="M6 26H26" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
-          </svg>
+      <div class="topbar-row">
+        <div class="brand-lockup">
+          <div class="logo-mark" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+              <path d="M6 22L13 9L18.5 17.5L26 7" stroke="#5eead4" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="26" cy="7" r="2.8" fill="#5eead4"/>
+              <path d="M6 26H26" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">FixQuote <span class="brand-dot" aria-hidden="true"></span></h1>
+            <p class="brand-sub">חיפוש בעלי עסקים והצעות מחיר · ללא גינון כללי</p>
+          </div>
         </div>
-        <div>
-          <h1 class="brand-title">FixQuote <span class="brand-dot" aria-hidden="true"></span></h1>
-          <p class="brand-sub">חיפוש בעלי עסקים והצעות מחיר מדויקות · ללא גינון כללי</p>
+        <div class="actions">
+          <button class="btn btn-ghost" id="useAverageBtn" type="button">מחירון ממוצע</button>
+          <button class="btn btn-ghost" id="resetDataBtn" type="button">איפוס</button>
         </div>
-      </div>
-      <div class="actions">
-        <button class="btn btn-ghost" id="useAverageBtn" type="button">מחירון ממוצע</button>
-        <button class="btn btn-ghost" id="resetDataBtn" type="button">איפוס</button>
       </div>
     </header>
 
     <nav class="nav" aria-label="ניווט ראשי">
-      <button class="nav-btn active" data-tab="search" type="button">1. חיפוש והזמנה (לקוח)</button>
-      <button class="nav-btn" data-tab="register" type="button">2. הרשמת עסק (ספק)</button>
+      <button class="nav-btn active" data-tab="search" type="button">1. חיפוש והזמנה</button>
+      <button class="nav-btn" data-tab="register" type="button">2. הרשמת עסק</button>
       <button class="nav-btn" data-tab="lead" type="button">3. סגירת ליד</button>
     </nav>
 
@@ -422,14 +432,11 @@
       <ul class="breakdown" id="breakdown"></ul>
     </section>
 
-    <!-- Tab 1 (Default): Search & Quick Quote for Clients -->
     <main id="tab-search">
       <div class="card">
         <div class="card-head">
-          <div>
-            <h2 class="card-title">בחר מקצוע ופרמטרים</h2>
-            <span class="card-note">ההצעה ורשימת בעלי העסקים מתעדכנות מיד</span>
-          </div>
+          <h2 class="card-title">בחר מקצוע ופרמטרים</h2>
+          <span class="card-note">עדכון מיידי לרשימה</span>
         </div>
         <div class="trade-picker" id="tradePicker">
           <button class="trade-btn active" type="button" data-trade="grass">
@@ -484,10 +491,8 @@
 
       <div class="card">
         <div class="card-head">
-          <div>
-            <h2 class="card-title">בעלי עסקים מתאימים</h2>
-            <span class="card-note" id="resultsCount"></span>
-          </div>
+          <h2 class="card-title">בעלי עסקים מתאימים</h2>
+          <span class="card-note" id="resultsCount"></span>
         </div>
         <div class="providers-grid" id="providersGrid"></div>
 
@@ -501,13 +506,10 @@
       </div>
     </main>
 
-    <!-- Tab 2: Register Provider -->
     <section id="tab-register" class="card hidden">
       <div class="card-head">
-        <div>
-          <h2 class="card-title">הרשמת בעל עסק</h2>
-          <span class="card-note">המחירון שלך נשמר בדפדפן ומשפיע מיד על התוצאות</span>
-        </div>
+        <h2 class="card-title">הרשמת בעל עסק</h2>
+        <span class="card-note">נשמר בדפדפן</span>
       </div>
       <div class="form-grid">
         <div><label for="regName">שם העסק</label><input id="regName" placeholder="למשל: אבן וקו" /></div>
@@ -533,13 +535,10 @@
       <div class="feedback" id="regFeedback"></div>
     </section>
 
-    <!-- Tab 3: Lead -->
     <section id="tab-lead" class="card hidden">
       <div class="card-head">
-        <div>
-          <h2 class="card-title">סגירת ליד מסונן</h2>
-          <span class="card-note">מוכן לשיחה ללא ביקור הערכה מיותר</span>
-        </div>
+        <h2 class="card-title">סגירת ליד מסונן</h2>
+        <span class="card-note">מוכן לשיחה</span>
       </div>
       <div class="form-grid">
         <div><label for="leadName">שם מלא</label><input id="leadName" placeholder="שם הלקוח" /></div>
@@ -557,11 +556,10 @@
     </section>
   </div>
 
-  <!-- Floating AI Chat Widget (Available on every tab) -->
   <div class="ai-drawer hidden" id="aiDrawer" aria-label="סוכן AI">
     <div class="ai-head">
       <strong>סוכן AI להצעה מהירה</strong>
-      <button class="btn btn-ghost" id="closeAiBtn" type="button" style="padding:4px 9px;font-size:0.78rem;">סגור</button>
+      <button class="btn btn-ghost" id="closeAiBtn" type="button" style="padding:4px 9px;font-size:0.78rem;color:#fff;border-color:rgba(255,255,255,0.25);">סגור</button>
     </div>
     <div class="ai-body" id="chatBox"></div>
     <div class="ai-presets">
@@ -574,10 +572,10 @@
       <button class="btn btn-neon" id="chatSendBtn" type="button">שלח</button>
     </div>
   </div>
-  <button class="ai-fab" id="toggleAiBtn" type="button">צ'אט AI לעזרה</button>
+  <button class="ai-fab" id="toggleAiBtn" type="button">צ'אט AI</button>
 
   <script>
-    const STORAGE_KEY = "fixquote_search_first_v1";
+    const STORAGE_KEY = "fixquote_mobile_clean_v1";
     const LEAD_KEY = "fixquote_lead_v1";
     const TRADE_NAMES = { grass: "דשא סינתטי", paint: "צבע וסיוד", tiles: "ריצוף וחיפוי" };
     const AVG_BASE = { grass: 145, paint: 36, tiles: 165 };
