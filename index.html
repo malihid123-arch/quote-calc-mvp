@@ -1,18 +1,20 @@
+
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>מחשבון הצעות מחיר מדויקות — גרסת פתיחה</title>
+  <title>מחשבון הצעות מחיר מדויקות — גרסה מלאה</title>
   <style>
     :root {
-      --bg: #f6f7f9;
+      --bg: #f4f6f8;
       --card: #ffffff;
-      --text: #14181f;
-      --muted: #5c6675;
+      --text: #0f172a;
+      --muted: #526071;
       --accent: #0f766e;
       --accent-soft: #e6f4f1;
-      --border: #e2e8f0;
+      --border: #dce3ea;
+      --dark: #0f172a;
     }
     * { box-sizing: border-box; }
     body {
@@ -20,32 +22,58 @@
       font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 20px;
+      padding: 16px;
     }
-    .wrap { max-width: 780px; margin: 0 auto; }
+    .wrap { max-width: 860px; margin: 0 auto; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 22px;
-      margin-bottom: 16px;
+      padding: 20px;
+      margin-bottom: 14px;
       box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
     }
-    h1 { margin: 0 0 6px; font-size: 1.5rem; }
-    p.sub { margin: 0; color: var(--muted); font-size: 0.95rem; }
+    .top-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
     .badge {
       display: inline-block;
       background: var(--accent-soft);
       color: var(--accent);
-      font-weight: 600;
+      font-weight: 700;
       font-size: 0.82rem;
-      padding: 4px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
-      margin-bottom: 10px;
     }
+    .mode-switch {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #f8fafc;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 9px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .mode-btn.active {
+      background: var(--dark);
+      color: #fff;
+    }
+    h1 { margin: 10px 0 6px; font-size: 1.5rem; }
+    h2 { margin: 0 0 10px; font-size: 1.1rem; }
+    p.sub { margin: 0; color: var(--muted); font-size: 0.94rem; }
     .trades {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 10px;
       margin-top: 14px;
     }
@@ -53,11 +81,11 @@
       border: 1.5px solid var(--border);
       background: #fff;
       border-radius: 12px;
-      padding: 14px;
+      padding: 13px;
       text-align: right;
       cursor: pointer;
-      font-size: 1rem;
-      font-weight: 600;
+      font-size: 0.98rem;
+      font-weight: 700;
     }
     .trade-btn.active {
       border-color: var(--accent);
@@ -66,132 +94,211 @@
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      margin-top: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
     }
-    label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 6px; }
-    input, select {
+    label { display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 5px; }
+    input, select, textarea {
       width: 100%;
-      padding: 11px 12px;
+      padding: 10px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      font-size: 1rem;
+      font-size: 0.98rem;
       background: #fff;
+      font-family: inherit;
     }
     .quote-box {
-      background: #0f172a;
+      background: var(--dark);
       color: #fff;
       border-radius: 16px;
-      padding: 22px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1fr auto;
       gap: 16px;
+      align-items: center;
     }
-    .price { font-size: 2rem; font-weight: 800; color: #5eead4; }
-    .note { font-size: 0.88rem; color: #cbd5e1; margin-top: 6px; }
+    .price { font-size: 2.1rem; font-weight: 800; color: #5eead4; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .pill {
+      background: rgba(255,255,255,0.1);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+    }
+    .breakdown-list {
+      margin: 12px 0 0;
+      padding: 0 18px 0 0;
+      color: var(--muted);
+      font-size: 0.93rem;
+      line-height: 1.6;
+    }
     .cta {
       background: #14b8a6;
       color: #042f2e;
       border: none;
       border-radius: 12px;
-      padding: 12px 18px;
-      font-weight: 700;
-      font-size: 1rem;
+      padding: 12px 16px;
+      font-weight: 800;
+      font-size: 0.96rem;
       cursor: pointer;
     }
-    .status { margin-top: 10px; font-size: 0.92rem; color: var(--accent); font-weight: 600; }
+    .secondary-btn {
+      background: #eef2f6;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .hidden { display: none; }
+    .lead-box {
+      margin-top: 12px;
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.9rem;
+      white-space: pre-line;
+    }
+    .status { margin-top: 10px; font-weight: 700; color: var(--accent); font-size: 0.92rem; }
+    @media (max-width: 640px) {
+      .quote-box { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="card">
-      <div class="badge">הצעה מחייבת לפי שאלון סגור</div>
+      <div class="top-row">
+        <span class="badge">הצעה מחייבת • ללא גינון תלוי-שטח</span>
+        <div class="mode-switch">
+          <button class="mode-btn active" id="modeClient" type="button">תצוגת לקוח</button>
+          <button class="mode-btn" id="modeProvider" type="button">פרמטרי ספק</button>
+        </div>
+      </div>
       <h1>מחשבון הצעות מחיר מדויקות</h1>
-      <p class="sub">בשלב זה מופיעים רק מקצועות שאפשר לתמחר בדיוק מראש לפי פרמטרים ברורים — ללא גינון תלוי-שטח.</p>
+      <p class="sub">מקצועות קבועי-נוסחה בלבד — שקיפות מלאה על המחיר, רמת ודאות ויישור קו לפני שיחה.</p>
 
       <div class="trades" id="trades">
-        <button class="trade-btn active" data-trade="grass">דשא סינתטי</button>
-        <button class="trade-btn" data-trade="paint">צבע וסיוד</button>
-        <button class="trade-btn" data-trade="tiles">ריצוף וחיפוי</button>
+        <button class="trade-btn active" data-trade="grass" type="button">דשא סינתטי</button>
+        <button class="trade-btn" data-trade="paint" type="button">צבע וסיוד</button>
+        <button class="trade-btn" data-trade="tiles" type="button">ריצוף וחיפוי</button>
       </div>
     </div>
 
-    <div class="card">
+    <div class="card" id="clientSection">
+      <h2>שאלון לקוח ממוקד</h2>
       <div class="grid" id="fields"></div>
+    </div>
+
+    <div class="card hidden" id="providerSection">
+      <h2>סנכרון פרמטרים לבעל מקצוע (משפיע מיד על המחשבון)</h2>
+      <div class="grid">
+        <div>
+          <label for="provBase">מחיר בסיס (₪ למ"ר)</label>
+          <input type="number" id="provBase" min="1" />
+        </div>
+        <div>
+          <label for="provMin">מינימום הזמנה (₪)</label>
+          <input type="number" id="provMin" min="0" step="50" />
+        </div>
+        <div>
+          <label for="provAddonPerSqm">תוספת פרמטר 1 (₪ למ"ר)</label>
+          <input type="number" id="provAddonPerSqm" min="0" />
+        </div>
+        <div>
+          <label for="provFlat">עלות קבועה / פינוי (₪)</label>
+          <input type="number" id="provFlat" min="0" step="50" />
+        </div>
+      </div>
+      <button class="secondary-btn" id="resetProvider" type="button">איפוס לברירת מחדל</button>
     </div>
 
     <div class="quote-box">
       <div>
-        <div>הצעת מחיר מחושבת</div>
+        <div>הצעת מחיר מחייבת משוערת</div>
         <div class="price" id="priceOutput">₪0</div>
-        <div class="note" id="breakdownOutput"></div>
+        <div class="meta-pills">
+          <span class="pill" id="certaintyPill">רמת ודאות: --</span>
+          <span class="pill" id="typePill">סוג הצעה: מחיר מחייב לפי שאלון</span>
+        </div>
       </div>
-      <button class="cta" id="sendLead">שליחת בקשה לבעל מקצוע</button>
+      <button class="cta" id="sendLead" type="button">יצירת ליד מסונן</button>
     </div>
-    <div class="status" id="statusMsg"></div>
+
+    <div class="card">
+      <h2>פירוט "למה המחיר כזה"</h2>
+      <ul class="breakdown-list" id="breakdownList"></ul>
+      <div class="lead-box hidden" id="leadSummary"></div>
+      <button class="secondary-btn hidden" id="copyLead" type="button">העתק סיכום ליד לבעל מקצוע</button>
+      <div class="status" id="statusMsg"></div>
+    </div>
   </div>
 
   <script>
-    const CONFIG = {
+    const DEFAULT_CONFIG = {
       grass: {
+        name: "דשא סינתטי",
         basePerSqm: 145,
         minFee: 1800,
         fields: [
           { id: "area", label: "שטח (מ\"ר)", type: "number", value: 25, min: 5 },
           { id: "surface", label: "תשתית קיימת", type: "select", options: [
-            { v: "soil", t: "אדמה/חול (+35 ₪/מ\"ר)", add: 35 },
-            { v: "concrete", t: "בטון/ריצוף (+0 ₪/מ\"ר)", add: 0 }
+            { label: "אדמה/חול", addPerSqm: 35, flat: 0, certainty: 0 },
+            { label: "בטון/ריצוף", addPerSqm: 0, flat: 0, certainty: 4 }
           ]},
           { id: "removal", label: "פירוק משטח ישן", type: "select", options: [
-            { v: "no", t: "ללא פירוק", add: 0 },
-            { v: "yes", t: "כולל פירוק ופינוי (+450 ₪)", flat: 450 }
+            { label: "ללא פירוק", addPerSqm: 0, flat: 0, certainty: 2 },
+            { label: "כולל פירוק ופינוי", addPerSqm: 0, flat: 450, certainty: 0 }
           ]}
         ]
       },
       paint: {
+        name: "צבע וסיוד",
         basePerSqm: 36,
         minFee: 1400,
         fields: [
-          { id: "area", label: "שטח קירות משוער (מ\"ר)", type: "number", value: 90, min: 15 },
+          { id: "area", label: "שטח קירות (מ\"ר)", type: "number", value: 90, min: 15 },
           { id: "condition", label: "מצב קירות", type: "select", options: [
-            { v: "good", t: "תקין (תיקונים קלים)", add: 0 },
-            { v: "prep", t: "קילופים / שפכטל (+12 ₪/מ\"ר)", add: 12 }
+            { label: "תקין (תיקונים קלים)", addPerSqm: 0, flat: 0, certainty: 4 },
+            { label: "קילופים / שפכטל", addPerSqm: 12, flat: 0, certainty: -2 }
           ]},
-          { id: "furnished", label: "מצב תכולה", type: "select", options: [
-            { v: "empty", t: "דירה ריקה", flat: 0 },
-            { v: "full", t: "מרוהטת — כיסוי והזזה (+350 ₪)", flat: 350 }
+          { id: "furnished", label: "תכולה", type: "select", options: [
+            { label: "דירה ריקה", addPerSqm: 0, flat: 0, certainty: 3 },
+            { label: "מרוהטת (כיסוי והזזה)", addPerSqm: 0, flat: 350, certainty: 0 }
           ]}
         ]
       },
       tiles: {
+        name: "ריצוף וחיפוי",
         basePerSqm: 165,
         minFee: 2200,
         fields: [
           { id: "area", label: "שטח ריצוף (מ\"ר)", type: "number", value: 30, min: 5 },
           { id: "demo", label: "פירוק ריצוף קיים", type: "select", options: [
-            { v: "no", t: "ללא פירוק", flat: 0 },
-            { v: "yes", t: "פירוק ופינוי פסולת (+1,400 ₪)", flat: 1400 }
+            { label: "ללא פירוק", addPerSqm: 0, flat: 0, certainty: 3 },
+            { label: "פירוק ופינוי פסולת", addPerSqm: 0, flat: 1400, certainty: -1 }
           ]},
           { id: "size", label: "גודל אריח", type: "select", options: [
-            { v: "std", t: "עד 80×80 ס\"מ", add: 0 },
-            { v: "large", t: "פורצלן גדול / מלבני (+25 ₪/מ\"ר)", add: 25 }
+            { label: "עד 80×80 ס\"מ", addPerSqm: 0, flat: 0, certainty: 3 },
+            { label: "פורצלן גדול / מלבני", addPerSqm: 25, flat: 0, certainty: 0 }
           ]}
         ]
       }
     };
 
-    let currentTrade = "grass";
-    const values = {};
+    const config = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+    const state = { trade: "grass", values: {} };
 
     function initTrade(trade) {
-      currentTrade = trade;
-      const cfg = CONFIG[trade];
+      state.trade = trade;
+      const cfg = config[trade];
+      state.values[trade] = {};
       const container = document.getElementById("fields");
       container.innerHTML = "";
-      values[trade] = {};
 
       cfg.fields.forEach((f) => {
         const wrap = document.createElement("div");
@@ -199,74 +306,40 @@
         lbl.textContent = f.label;
         wrap.appendChild(lbl);
 
-        let el;
         if (f.type === "number") {
-          el = document.createElement("input");
-          el.type = "number";
-          el.min = f.min || 1;
-          el.value = f.value;
-          values[trade][f.id] = Number(f.value);
-          el.addEventListener("input", () => {
-            values[trade][f.id] = Math.max(f.min || 1, Number(el.value) || 0);
-            calculate();
+          const inp = document.createElement("input");
+          inp.type = "number";
+          inp.min = f.min || 1;
+          inp.value = f.value;
+          state.values[trade][f.id] = Number(f.value);
+          inp.addEventListener("input", () => {
+            state.values[trade][f.id] = Math.max(f.min || 1, Number(inp.value) || 0);
+            renderQuote();
           });
+          wrap.appendChild(inp);
         } else {
-          el = document.createElement("select");
-          f.options.forEach((opt, idx) => {
-            const o = document.createElement("option");
-            o.value = idx;
-            o.textContent = opt.t;
-            el.appendChild(o);
+          const sel = document.createElement("select");
+          f.options.forEach((o, i) => {
+            const opt = document.createElement("option");
+            opt.value = i;
+            opt.textContent = o.label;
+            sel.appendChild(opt);
           });
-          values[trade][f.id] = 0;
-          el.addEventListener("change", () => {
-            values[trade][f.id] = Number(el.value);
-            calculate();
+          state.values[trade][f.id] = 0;
+          sel.addEventListener("change", () => {
+            state.values[trade][f.id] = Number(sel.value);
+            renderQuote();
           });
+          wrap.appendChild(sel);
         }
-        wrap.appendChild(el);
         container.appendChild(wrap);
       });
-      calculate();
+
+      syncProviderInputs();
+      renderQuote();
     }
 
-    function calculate() {
-      const cfg = CONFIG[currentTrade];
-      const v = values[currentTrade];
-      const area = v.area || 0;
-      let perSqm = cfg.basePerSqm;
-      let flat = 0;
-
-      cfg.fields.forEach((f) => {
-        if (f.type === "select") {
-          const opt = f.options[v[f.id] || 0];
-          if (opt.add) perSqm += opt.add;
-          if (opt.flat) flat += opt.flat;
-        }
-      });
-
-      const total = Math.max(cfg.minFee, Math.round(area * perSqm + flat));
-      document.getElementById("priceOutput").textContent = `₪${total.toLocaleString("he-IL")}`;
-      document.getElementById("breakdownOutput").textContent =
-        `בסיס ${area} מ"ר × ₪${perSqm} + תוספות ₪${flat.toLocaleString("he-IL")} (מינימום ₪${cfg.minFee.toLocaleString("he-IL")})`;
-    }
-
-    document.querySelectorAll(".trade-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".trade-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById("statusMsg").textContent = "";
-        initTrade(btn.dataset.trade);
-      });
-    });
-
-    document.getElementById("sendLead").addEventListener("click", () => {
-      const price = document.getElementById("priceOutput").textContent;
-      document.getElementById("statusMsg").textContent =
-        `הבקשה נשלחה עם הצעה מחייבת של ${price} — ללא צורך בביקור מקדים להערכה.`;
-    });
-
-    initTrade("grass");
-  </script>
-</body>
-</html>
+    function syncProviderInputs() {
+      const cfg = config[state.trade];
+      const f1 = cfg.fields[1].options[state.values[state.trade][cfg.fields[1].id] || 0];
+      const f2 = cfg.fields[2].options
