@@ -12,12 +12,11 @@
       --ink: #0f172a;
       --muted: #526071;
       --line: #dce4ec;
-      --sky: #0284c7;
-      --sky-soft: #e0f2fe;
       --brand: #0f766e;
+      --brand-deep: #115e59;
+      --brand-soft: #e6f6f4;
       --neon: #14b8a6;
       --glow: #5eead4;
-      --brand-soft: #e6f6f4;
       --warn-bg: #fef3c7;
       --warn-ink: #92400e;
       --danger-bg: #fef2f2;
@@ -30,7 +29,7 @@
       margin: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
       background:
-        radial-gradient(circle at 15% 0%, rgba(2, 132, 199, 0.08), transparent 36%),
+        radial-gradient(circle at 15% 0%, rgba(20, 184, 166, 0.12), transparent 36%),
         var(--bg);
       color: var(--ink);
       line-height: 1.5;
@@ -61,11 +60,11 @@
       width: 44px;
       height: 44px;
       border-radius: 14px;
-      background: linear-gradient(135deg, #0f172a 0%, #0284c7 100%);
+      background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);
       display: grid;
       place-items: center;
-      border: 1px solid rgba(94, 234, 212, 0.5);
-      box-shadow: 0 0 18px rgba(2, 132, 199, 0.22);
+      border: 1px solid rgba(94, 234, 212, 0.55);
+      box-shadow: 0 0 20px rgba(20, 184, 166, 0.25);
       flex-shrink: 0;
     }
     .brand-title {
@@ -81,7 +80,7 @@
       height: 8px;
       border-radius: 999px;
       background: var(--neon);
-      box-shadow: 0 0 10px rgba(20, 184, 166, 0.7);
+      box-shadow: 0 0 12px rgba(20, 184, 166, 0.7);
     }
     .brand-sub { margin: 2px 0 0; font-size: 0.84rem; color: var(--muted); }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -112,9 +111,9 @@
       white-space: nowrap;
     }
     .nav-btn.active {
-      background: linear-gradient(135deg, #0f172a, #0369a1);
+      background: linear-gradient(135deg, #0f172a, #115e59);
       color: var(--glow);
-      box-shadow: 0 6px 14px rgba(2, 132, 199, 0.16);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
     }
 
     /* Cards & Section Headers */
@@ -140,7 +139,7 @@
       margin: 0;
       font-size: 1.08rem;
       font-weight: 900;
-      color: var(--sky);
+      color: var(--brand);
       display: inline-flex;
       align-items: center;
       gap: 8px;
@@ -150,7 +149,7 @@
       width: 4px;
       height: 18px;
       border-radius: 999px;
-      background: linear-gradient(180deg, #38bdf8, #14b8a6);
+      background: linear-gradient(180deg, #5eead4, #0f766e);
     }
     .card-note { font-size: 0.82rem; color: var(--muted); }
 
@@ -175,33 +174,33 @@
     }
     .trade-btn span { display: block; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-top: 2px; }
     .trade-btn.active {
-      border-color: var(--sky);
-      background: var(--sky-soft);
-      color: #0369a1;
-      box-shadow: 0 0 0 1px rgba(2, 132, 199, 0.22);
+      border-color: var(--neon);
+      background: var(--brand-soft);
+      color: var(--brand);
+      box-shadow: 0 0 0 1px rgba(20, 184, 166, 0.25);
     }
 
-    /* Compact Quote Strip */
+    /* Compact Quote Strip (Original Teal/Mint Glow, Compact Size) */
     .quote-strip {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 100%);
+      background: linear-gradient(135deg, #0f172a 0%, #0d3a3a 60%, #0f766e 100%);
       color: #fff;
-      border: 1px solid rgba(94, 234, 212, 0.4);
+      border: 1px solid rgba(94, 234, 212, 0.38);
       border-radius: 16px;
       padding: 14px 16px;
       margin-bottom: 14px;
-      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.12), 0 0 18px rgba(20, 184, 166, 0.14);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.13), 0 0 20px rgba(20, 184, 166, 0.14);
     }
     .quote-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
     .quote-price {
       font-size: 1.55rem;
       font-weight: 900;
       color: var(--glow);
-      text-shadow: 0 0 16px rgba(94, 234, 212, 0.35);
+      text-shadow: 0 0 18px rgba(94, 234, 212, 0.4);
     }
     .quote-meta { font-size: 0.85rem; color: #e2e8f0; }
     .pill {
@@ -225,7 +224,8 @@
       color: #f1f5f9;
     }
     .breakdown-panel div {
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       padding: 7px 10px;
       border-radius: 9px;
     }
@@ -248,8 +248,8 @@
       font-family: inherit;
     }
     input:focus, select:focus {
-      outline: 2px solid rgba(2, 132, 199, 0.24);
-      border-color: var(--sky);
+      outline: 2px solid rgba(20, 184, 166, 0.28);
+      border-color: var(--neon);
       background: #fff;
     }
 
@@ -269,9 +269,9 @@
       border: 1px solid transparent;
     }
     .btn-neon {
-      background: linear-gradient(135deg, #0ea5e9, #14b8a6);
+      background: linear-gradient(135deg, #14b8a6, #2dd4bf);
       color: #042f2e;
-      box-shadow: 0 0 16px rgba(20, 184, 166, 0.28);
+      box-shadow: 0 0 18px rgba(20, 184, 166, 0.32);
     }
     .btn-secondary { background: #f1f5f9; color: var(--ink); border-color: var(--line); }
     .btn-ghost { background: var(--surface); color: var(--muted); border-color: var(--line); }
@@ -298,14 +298,14 @@
       border-color: var(--neon);
       box-shadow: 0 0 0 1px rgba(20, 184, 166, 0.35);
     }
-    .provider-name { font-weight: 900; font-size: 1.04rem; color: #0369a1; }
+    .provider-name { font-weight: 900; font-size: 1.04rem; color: var(--brand); }
     .provider-meta { font-size: 0.83rem; color: var(--muted); margin-top: 2px; }
-    .provider-price { font-weight: 800; color: var(--brand); margin-top: 8px; font-size: 0.94rem; }
+    .provider-price { font-weight: 800; color: var(--brand-deep); margin-top: 8px; font-size: 0.94rem; }
 
     .table-wrap { overflow-x: auto; margin-top: 10px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     th, td { border-bottom: 1px solid var(--line); padding: 10px; text-align: right; white-space: nowrap; }
-    th { color: #0369a1; font-size: 0.82rem; font-weight: 800; background: var(--sky-soft); }
+    th { color: var(--brand); font-size: 0.82rem; font-weight: 800; background: var(--brand-soft); }
 
     .summary-box {
       margin-top: 12px;
@@ -327,7 +327,7 @@
       z-index: 60;
       border-radius: 999px;
       padding: 10px 15px;
-      background: linear-gradient(135deg, #0f172a 0%, #0369a1 100%);
+      background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);
       color: var(--glow);
       border: 1px solid rgba(94, 234, 212, 0.65);
       box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
@@ -350,7 +350,7 @@
     }
     .ai-drawer.hidden { display: none; }
     .ai-head {
-      background: linear-gradient(135deg, #0f172a 0%, #0369a1 100%);
+      background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);
       color: #fff;
       padding: 12px 14px;
       display: flex;
@@ -376,7 +376,7 @@
       line-height: 1.45;
     }
     .bubble.bot { background: #fff; border: 1px solid var(--line); align-self: flex-start; }
-    .bubble.user { background: linear-gradient(135deg, #0284c7, #14b8a6); color: #042f2e; font-weight: 700; align-self: flex-end; }
+    .bubble.user { background: linear-gradient(135deg, #0f766e, #14b8a6); color: #042f2e; font-weight: 700; align-self: flex-end; }
     .ai-presets { display: flex; gap: 5px; flex-wrap: wrap; padding: 8px 10px 0; background: var(--surface); }
     .ai-presets button { padding: 5px 9px; font-size: 0.76rem; }
     .ai-foot { display: flex; gap: 6px; padding: 10px; background: var(--surface); border-top: 1px solid var(--line); }
@@ -469,14 +469,6 @@
         <div class="feedback" id="quoteFeedback"></div>
       </div>
 
-      <div class="card">
-        <div class="card-head">
-          <h2 class="card-title">בעלי מקצוע מומלצים</h2>
-          <span class="card-note" id="resultsCount"></span>
-        </div>
-        <div class="providers-grid" id="providersGrid"></div>
-      </div>
-
       <section class="quote-strip" aria-label="תקציר הצעה">
         <div style="flex:1 1 280px;">
           <div class="quote-main">
@@ -496,6 +488,12 @@
 
       <div class="card">
         <div class="card-head">
+          <h2 class="card-title">בעלי מקצוע מומלצים</h2>
+          <span class="card-note" id="resultsCount"></span>
+        </div>
+        <div class="providers-grid" id="providersGrid"></div>
+
+        <div class="card-head" style="margin-top:20px;">
           <h3 class="card-title">השוואה צד-לצד</h3>
           <span class="card-note" id="compareTradeNote"></span>
         </div>
@@ -574,7 +572,7 @@
   <button class="ai-fab" id="toggleAiBtn" type="button">צ'אט AI</button>
 
   <script>
-    const STORAGE_KEY = "fixquote_providers_first_v1";
+    const STORAGE_KEY = "fixquote_teal_compact_v1";
     const LEAD_KEY = "fixquote_lead_v1";
     const TRADE_NAMES = { grass: "דשא סינתטי", paint: "צבע וסיוד", tiles: "ריצוף וחיפוי" };
     const AVG_BASE = { grass: 145, paint: 36, tiles: 165 };
