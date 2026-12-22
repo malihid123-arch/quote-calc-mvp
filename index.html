@@ -1,20 +1,21 @@
-
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>מחשבון הצעות מחיר מדויקות — גרסה מלאה</title>
+  <title>FixQuote AI — מרקטפלייס הצעות מחיר מדויקות</title>
   <style>
     :root {
-      --bg: #f4f6f8;
+      --bg: #f3f6f8;
       --card: #ffffff;
       --text: #0f172a;
-      --muted: #526071;
+      --muted: #556273;
       --accent: #0f766e;
       --accent-soft: #e6f4f1;
-      --border: #dce3ea;
       --dark: #0f172a;
+      --border: #dce4ec;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
     }
     * { box-sizing: border-box; }
     body {
@@ -22,26 +23,19 @@
       font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 16px;
+      padding: 14px;
     }
-    .wrap { max-width: 860px; margin: 0 auto; }
+    .wrap { max-width: 1020px; margin: 0 auto; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 14px;
-      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
     }
-    .top-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
+    .top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; }
     .badge {
-      display: inline-block;
       background: var(--accent-soft);
       color: var(--accent);
       font-weight: 700;
@@ -49,297 +43,557 @@
       padding: 5px 11px;
       border-radius: 999px;
     }
-    .mode-switch {
-      display: inline-flex;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-      background: #f8fafc;
-    }
-    .mode-btn {
-      border: none;
-      background: transparent;
-      padding: 9px 14px;
-      font-weight: 700;
-      cursor: pointer;
-      color: var(--muted);
-    }
-    .mode-btn.active {
-      background: var(--dark);
-      color: #fff;
-    }
-    h1 { margin: 10px 0 6px; font-size: 1.5rem; }
-    h2 { margin: 0 0 10px; font-size: 1.1rem; }
-    p.sub { margin: 0; color: var(--muted); font-size: 0.94rem; }
-    .trades {
+    .nav {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 10px;
-      margin-top: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
     }
-    .trade-btn {
-      border: 1.5px solid var(--border);
-      background: #fff;
-      border-radius: 12px;
-      padding: 13px;
-      text-align: right;
-      cursor: pointer;
-      font-size: 0.98rem;
-      font-weight: 700;
-    }
-    .trade-btn.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px;
-      margin-top: 10px;
-    }
-    label { display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 5px; }
-    input, select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      font-size: 0.98rem;
-      background: #fff;
+    button, a.btn {
       font-family: inherit;
+      cursor: pointer;
+      border-radius: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
-    .quote-box {
-      background: var(--dark);
+    .nav-btn { padding: 11px 12px; border: 1px solid var(--border); background: #f8fafc; color: var(--muted); }
+    .nav-btn.active { background: var(--dark); color: #fff; border-color: var(--dark); }
+    .hero-quote {
+      background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%);
       color: #fff;
-      border-radius: 16px;
-      padding: 20px;
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 16px;
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 14px;
       align-items: center;
     }
-    .price { font-size: 2.1rem; font-weight: 800; color: #5eead4; }
-    .meta-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .price { font-size: 2.1rem; font-weight: 900; color: #5eead4; line-height: 1.1; }
+    .pills { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
     .pill {
-      background: rgba(255,255,255,0.1);
-      padding: 5px 10px;
+      background: rgba(255,255,255,0.14);
+      padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
     }
-    .breakdown-list {
-      margin: 12px 0 0;
-      padding: 0 18px 0 0;
-      color: var(--muted);
-      font-size: 0.93rem;
-      line-height: 1.6;
-    }
-    .cta {
-      background: #14b8a6;
-      color: #042f2e;
-      border: none;
-      border-radius: 12px;
-      padding: 12px 16px;
-      font-weight: 800;
-      font-size: 0.96rem;
-      cursor: pointer;
-    }
-    .secondary-btn {
-      background: #eef2f6;
-      color: var(--text);
+    .pill.warn { background: var(--warn-bg); color: var(--warn-text); font-weight: 800; }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 8px; }
+    label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 4px; color: #334155; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 11px;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 13px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 10px;
+      border-radius: 11px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
     }
+    .chat-log {
+      height: 290px;
+      overflow-y: auto;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .msg {
+      max-width: 86%;
+      padding: 10px 13px;
+      border-radius: 14px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+    .msg.ai { background: #fff; border: 1px solid var(--border); align-self: flex-start; }
+    .msg.user { background: var(--accent); color: #fff; align-self: flex-end; }
+    .cta { background: #14b8a6; color: #042f2e; border: none; padding: 10px 15px; }
+    .btn-light { background: #eef2f6; color: var(--text); border: 1px solid var(--border); padding: 9px 13px; font-size: 0.9rem; }
+    .btn-dark { background: var(--dark); color: #fff; border: none; padding: 9px 13px; font-size: 0.9rem; }
+    .biz-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 10px; }
+    .biz-card {
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 14px;
+      background: #fafbfd;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .biz-card.active { border-color: var(--accent); background: var(--accent-soft); }
+    .compare-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+    .compare-table th, .compare-table td { border: 1px solid var(--border); padding: 9px; text-align: right; }
+    .compare-table th { background: #f1f5f9; }
     .hidden { display: none; }
-    .lead-box {
-      margin-top: 12px;
+    .status { color: var(--accent); font-weight: 700; font-size: 0.9rem; margin-top: 8px; }
+    .summary-box {
       background: #f8fafc;
       border: 1px dashed #94a3b8;
       border-radius: 12px;
       padding: 12px;
-      font-size: 0.9rem;
       white-space: pre-line;
+      font-size: 0.89rem;
+      margin-top: 10px;
     }
-    .status { margin-top: 10px; font-weight: 700; color: var(--accent); font-size: 0.92rem; }
-    @media (max-width: 640px) {
-      .quote-box { grid-template-columns: 1fr; }
-    }
+    ul.breakdown { margin: 8px 0 0; padding-right: 18px; line-height: 1.7; color: #334155; font-size: 0.92rem; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="card">
-      <div class="top-row">
-        <span class="badge">הצעה מחייבת • ללא גינון תלוי-שטח</span>
-        <div class="mode-switch">
-          <button class="mode-btn active" id="modeClient" type="button">תצוגת לקוח</button>
-          <button class="mode-btn" id="modeProvider" type="button">פרמטרי ספק</button>
+      <div class="top">
+        <span class="badge">מקצועות קבועי-נוסחה בלבד: דשא סינתטי • צבע וסיוד • ריצוף (ללא גינון)</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn-light" id="clearProviderBtn" type="button">מחירון ממוצע</button>
+          <button class="btn-light" id="resetAllBtn" type="button">איפוס נתונים</button>
         </div>
       </div>
-      <h1>מחשבון הצעות מחיר מדויקות</h1>
-      <p class="sub">מקצועות קבועי-נוסחה בלבד — שקיפות מלאה על המחיר, רמת ודאות ויישור קו לפני שיחה.</p>
-
-      <div class="trades" id="trades">
-        <button class="trade-btn active" data-trade="grass" type="button">דשא סינתטי</button>
-        <button class="trade-btn" data-trade="paint" type="button">צבע וסיוד</button>
-        <button class="trade-btn" data-trade="tiles" type="button">ריצוף וחיפוי</button>
+      <h1 style="margin:10px 0 4px;font-size:1.45rem;">FixQuote AI — מרקטפלייס הצעות מחיר דו-כיווני</h1>
+      <div class="nav">
+        <button class="nav-btn active" data-view="chat" type="button">1. צ'אט AI ומחשבון</button>
+        <button class="nav-btn" data-view="search" type="button">2. חיפוש והשוואת ספקים</button>
+        <button class="nav-btn" data-view="register" type="button">3. הרשמת בעל עסק</button>
+        <button class="nav-btn" data-view="lead" type="button">4. סגירת ליד מסונן</button>
       </div>
     </div>
 
-    <div class="card" id="clientSection">
-      <h2>שאלון לקוח ממוקד</h2>
-      <div class="grid" id="fields"></div>
+    <div class="hero-quote">
+      <div>
+        <div style="font-size:0.86rem;color:#cbd5e1;">
+          הצעה משוערת • ספק פעיל: <strong id="activeBizName">מחירון ממוצע</strong>
+        </div>
+        <div class="price" id="priceOut">₪0</div>
+        <div class="pills">
+          <span class="pill" id="certaintyPill">ודאות: --</span>
+          <span class="pill" id="bindingPill">סטטוס: --</span>
+          <span class="pill" id="metaPill">--</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="cta" id="goLeadBtn" type="button">סגור ליד מסונן</button>
+        <button class="btn-light" id="quickWaBtn" type="button">וואטסאפ מהיר</button>
+      </div>
     </div>
 
-    <div class="card hidden" id="providerSection">
-      <h2>סנכרון פרמטרים לבעל מקצוע (משפיע מיד על המחשבון)</h2>
+    <!-- 1. CHAT + CALCULATOR -->
+    <section id="view-chat" class="grid2">
+      <div class="card">
+        <h2 style="margin:0 0 8px;">סוכן AI לשיחה, שאלות והתאמת פרמטרים</h2>
+        <div class="chat-log" id="chatLog"></div>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <input id="chatInput" placeholder='למשל: "35 מטר דשא על חול עם פירוק" או "צבע דירה 110 מטר"' />
+          <button class="cta" id="chatSend" type="button">שלח</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+          <button class="btn-light" type="button" data-q="דשא סינתטי 30 מטר על בטון בלי פירוק">דשא 30 מ"ר</button>
+          <button class="btn-light" type="button" data-q="צבע 100 מטר עם קילופים">צבע + שפכטל</button>
+          <button class="btn-light" type="button" data-q="ריצוף 40 מטר עם פירוק">ריצוף + פירוק</button>
+          <button class="btn-light" type="button" data-q="למה אין גינון?">למה אין גינון?</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0 0 8px;">שאלון פרמטרים ופירוט "למה המחיר כזה"</h2>
+        <div class="grid">
+          <div>
+            <label for="tradeSel">מקצוע</label>
+            <select id="tradeSel">
+              <option value="grass">דשא סינתטי</option>
+              <option value="paint">צבע וסיוד</option>
+              <option value="tiles">ריצוף וחיפוי</option>
+            </select>
+          </div>
+          <div>
+            <label for="areaInp">שטח (מ"ר)</label>
+            <input id="areaInp" type="number" min="0" value="25" />
+          </div>
+          <div>
+            <label for="addSel">תוספת לפי מ"ר (תשתית/מצב)</label>
+            <select id="addSel">
+              <option value="0">בסיס (0 ₪/מ"ר)</option>
+              <option value="25">בינונית (+25 ₪/מ"ר)</option>
+              <option value="35">מורכבת (+35 ₪/מ"ר)</option>
+            </select>
+          </div>
+          <div>
+            <label for="flatSel">פירוק / פינוי / תכולה</label>
+            <select id="flatSel">
+              <option value="0">ללא (0 ₪)</option>
+              <option value="450">פינוי/כיסוי קל (+450 ₪)</option>
+              <option value="1400">פירוק כבד (+1,400 ₪)</option>
+            </select>
+          </div>
+        </div>
+        <ul class="breakdown" id="breakdownList"></ul>
+        <div class="status" id="chatStatus"></div>
+      </div>
+    </section>
+
+    <!-- 2. SEARCH + COMPARE -->
+    <section id="view-search" class="card hidden">
+      <h2 style="margin:0 0 8px;">חיפוש והשוואת בעלי עסקים (צד לקוח)</h2>
       <div class="grid">
         <div>
-          <label for="provBase">מחיר בסיס (₪ למ"ר)</label>
-          <input type="number" id="provBase" min="1" />
+          <label for="filterTrade">סינון לפי מקצוע</label>
+          <select id="filterTrade">
+            <option value="all">כל המקצועות</option>
+            <option value="grass">דשא סינתטי</option>
+            <option value="paint">צבע וסיוד</option>
+            <option value="tiles">ריצוף וחיפוי</option>
+          </select>
         </div>
         <div>
-          <label for="provMin">מינימום הזמנה (₪)</label>
-          <input type="number" id="provMin" min="0" step="50" />
-        </div>
-        <div>
-          <label for="provAddonPerSqm">תוספת פרמטר 1 (₪ למ"ר)</label>
-          <input type="number" id="provAddonPerSqm" min="0" />
-        </div>
-        <div>
-          <label for="provFlat">עלות קבועה / פינוי (₪)</label>
-          <input type="number" id="provFlat" min="0" step="50" />
+          <label for="filterArea">חיפוש אזור או שם עסק</label>
+          <input id="filterArea" placeholder="למשל: מרכז, שרון, חיפה..." />
         </div>
       </div>
-      <button class="secondary-btn" id="resetProvider" type="button">איפוס לברירת מחדל</button>
-    </div>
 
-    <div class="quote-box">
-      <div>
-        <div>הצעת מחיר מחייבת משוערת</div>
-        <div class="price" id="priceOutput">₪0</div>
-        <div class="meta-pills">
-          <span class="pill" id="certaintyPill">רמת ודאות: --</span>
-          <span class="pill" id="typePill">סוג הצעה: מחיר מחייב לפי שאלון</span>
-        </div>
+      <div class="biz-grid" id="bizGrid"></div>
+
+      <h3 style="margin:18px 0 6px;">השוואה צד-לצד על השאלון הנוכחי</h3>
+      <div style="overflow-x:auto;">
+        <table class="compare-table" id="compareTable"></table>
       </div>
-      <button class="cta" id="sendLead" type="button">יצירת ליד מסונן</button>
-    </div>
+    </section>
 
-    <div class="card">
-      <h2>פירוט "למה המחיר כזה"</h2>
-      <ul class="breakdown-list" id="breakdownList"></ul>
-      <div class="lead-box hidden" id="leadSummary"></div>
-      <button class="secondary-btn hidden" id="copyLead" type="button">העתק סיכום ליד לבעל מקצוע</button>
-      <div class="status" id="statusMsg"></div>
-    </div>
+    <!-- 3. PROVIDER REGISTRATION -->
+    <section id="view-register" class="card hidden">
+      <h2 style="margin:0 0 8px;">הרשמת בעל עסק ושאלון מחירון מסונכרן</h2>
+      <div class="grid">
+        <div><label for="regName">שם העסק</label><input id="regName" placeholder="למשל: ירוק-חי התקנות" /></div>
+        <div><label for="regPhone">טלפון / וואטסאפ (ללא מקף)</label><input id="regPhone" placeholder="0501234567" /></div>
+        <div><label for="regArea">אזור פעילות</label><input id="regArea" placeholder="גוש דן והשרון" /></div>
+        <div>
+          <label for="regTrade">מקצוע</label>
+          <select id="regTrade">
+            <option value="grass">דשא סינתטי</option>
+            <option value="paint">צבע וסיוד</option>
+            <option value="tiles">ריצוף וחיפוי</option>
+          </select>
+        </div>
+        <div><label for="regBase">מחיר בסיס (₪/מ"ר)</label><input id="regBase" type="number" value="150" /></div>
+        <div><label for="regMin">מינימום הזמנה (₪)</label><input id="regMin" type="number" value="1900" /></div>
+        <div><label for="regEta">זמינות (ימים)</label><input id="regEta" type="number" value="3" /></div>
+        <div><label for="regWarranty">אחריות / תנאי סף</label><input id="regWarranty" placeholder="אחריות 3 שנים" /></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+        <button class="cta" id="saveBizBtn" type="button">שמור והפעל במערכת</button>
+        <button class="btn-light" id="exportJsonBtn" type="button">העתק גיבוי JSON</button>
+      </div>
+      <div class="status" id="regStatus"></div>
+    </section>
+
+    <!-- 4. LEAD CAPTURE -->
+    <section id="view-lead" class="card hidden">
+      <h2 style="margin:0 0 8px;">סגירת ליד מסונן (מוכן לשיחה ללא ביקור הערכה)</h2>
+      <div class="grid">
+        <div><label for="leadName">שם הלקוח</label><input id="leadName" placeholder="דניאל כהן" /></div>
+        <div><label for="leadPhone">טלפון לחזרה</label><input id="leadPhone" placeholder="0520000000" /></div>
+        <div><label for="leadCity">עיר / שכונה</label><input id="leadCity" placeholder="רמת גן" /></div>
+        <div><label for="leadTime">העדפת זמן לשיחה</label><input id="leadTime" placeholder="היום 17:00-19:00" /></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+        <button class="cta" id="buildLeadBtn" type="button">הפק סיכום ליד</button>
+        <button class="btn-light" id="copyLeadBtn" type="button">העתק סיכום</button>
+        <button class="btn-dark" id="sendLeadWaBtn" type="button">שלח לוואטסאפ (לספק הנבחר)</button>
+      </div>
+      <div class="summary-box" id="leadBox">לחץ על "הפק סיכום ליד" ליצירת תקציר מסונן.</div>
+      <div class="status" id="leadStatus"></div>
+    </section>
   </div>
 
   <script>
-    const DEFAULT_CONFIG = {
-      grass: {
-        name: "דשא סינתטי",
-        basePerSqm: 145,
-        minFee: 1800,
-        fields: [
-          { id: "area", label: "שטח (מ\"ר)", type: "number", value: 25, min: 5 },
-          { id: "surface", label: "תשתית קיימת", type: "select", options: [
-            { label: "אדמה/חול", addPerSqm: 35, flat: 0, certainty: 0 },
-            { label: "בטון/ריצוף", addPerSqm: 0, flat: 0, certainty: 4 }
-          ]},
-          { id: "removal", label: "פירוק משטח ישן", type: "select", options: [
-            { label: "ללא פירוק", addPerSqm: 0, flat: 0, certainty: 2 },
-            { label: "כולל פירוק ופינוי", addPerSqm: 0, flat: 450, certainty: 0 }
-          ]}
-        ]
-      },
-      paint: {
-        name: "צבע וסיוד",
-        basePerSqm: 36,
-        minFee: 1400,
-        fields: [
-          { id: "area", label: "שטח קירות (מ\"ר)", type: "number", value: 90, min: 15 },
-          { id: "condition", label: "מצב קירות", type: "select", options: [
-            { label: "תקין (תיקונים קלים)", addPerSqm: 0, flat: 0, certainty: 4 },
-            { label: "קילופים / שפכטל", addPerSqm: 12, flat: 0, certainty: -2 }
-          ]},
-          { id: "furnished", label: "תכולה", type: "select", options: [
-            { label: "דירה ריקה", addPerSqm: 0, flat: 0, certainty: 3 },
-            { label: "מרוהטת (כיסוי והזזה)", addPerSqm: 0, flat: 350, certainty: 0 }
-          ]}
-        ]
-      },
-      tiles: {
-        name: "ריצוף וחיפוי",
-        basePerSqm: 165,
-        minFee: 2200,
-        fields: [
-          { id: "area", label: "שטח ריצוף (מ\"ר)", type: "number", value: 30, min: 5 },
-          { id: "demo", label: "פירוק ריצוף קיים", type: "select", options: [
-            { label: "ללא פירוק", addPerSqm: 0, flat: 0, certainty: 3 },
-            { label: "פירוק ופינוי פסולת", addPerSqm: 0, flat: 1400, certainty: -1 }
-          ]},
-          { id: "size", label: "גודל אריח", type: "select", options: [
-            { label: "עד 80×80 ס\"מ", addPerSqm: 0, flat: 0, certainty: 3 },
-            { label: "פורצלן גדול / מלבני", addPerSqm: 25, flat: 0, certainty: 0 }
-          ]}
-        ]
+    const STORAGE_KEY = "fixquote_marketplace_v1";
+    const TRADE_LABELS = { grass: "דשא סינתטי", paint: "צבע וסיוד", tiles: "ריצוף וחיפוי" };
+    const DEFAULTS = { grass: 145, paint: 36, tiles: 165 };
+    const MIN_DEFAULTS = { grass: 1800, paint: 1400, tiles: 2200 };
+
+    const SEED_PROVIDERS = [
+      { id: 1, name: "דשא-פרו התקנות", phone: "0500000001", area: "מרכז והשרון", trade: "grass", base: 145, min: 1800, eta: 3, warranty: "אחריות 5 שנים + יריעה" },
+      { id: 2, name: "צבע-ישיר", phone: "0500000002", area: "תל אביב והסביבה", trade: "paint", base: 38, min: 1500, eta: 2, warranty: "2 שכבות אקרילי + כיסוי" },
+      { id: 3, name: "אומנות הריצוף", phone: "0500000003", area: "שפלה ומרכז", trade: "tiles", base: 170, min: 2300, eta: 5, warranty: "פילוס לייזר + אחריות ביצוע" },
+      { id: 4, name: "גרין-ספייס צפון", phone: "0500000004", area: "חיפה והקריות", trade: "grass", base: 140, min: 1750, eta: 4, warranty: "התקנה תקנית ללא ביקור" }
+    ];
+
+    let providers = loadProviders();
+    let activeProvider = null;
+    let chatCtx = { trade: "grass", area: 25, add: 0, flat: 0 };
+
+    function loadProviders() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : structuredClone(SEED_PROVIDERS);
+      } catch {
+        return structuredClone(SEED_PROVIDERS);
+      }
+    }
+    function saveProviders() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(providers)); } catch {}
+    }
+
+    function normalizePhone(p) {
+      const digits = String(p || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("972")) return digits;
+      if (digits.startsWith("0")) return "972" + digits.slice(1);
+      return "972" + digits;
+    }
+
+    function calcForProvider(prov, state = chatCtx) {
+      const base = prov && prov.trade === state.trade ? prov.base : DEFAULTS[state.trade];
+      const minFee = prov && prov.trade === state.trade ? prov.min : MIN_DEFAULTS[state.trade];
+      const area = Math.max(0, Number(state.area) || 0);
+      const raw = area * (base + state.add) + state.flat;
+      const total = area === 0 ? 0 : Math.max(minFee, Math.round(raw));
+      const hasArea = area >= 5;
+      const certainty = !hasArea ? 65 : (state.add === 0 && state.flat === 0 ? 96 : 91);
+      const binding = hasArea ? "הצעה מחייבת" : "טווח הערכה (חסר שטח)";
+      return { base, minFee, area, raw, total, certainty, binding, hasArea };
+    }
+
+    function syncInputsFromCtx() {
+      document.getElementById("tradeSel").value = chatCtx.trade;
+      document.getElementById("areaInp").value = chatCtx.area;
+      document.getElementById("addSel").value = String(chatCtx.add);
+      document.getElementById("flatSel").value = String(chatCtx.flat);
+    }
+
+    function renderQuote() {
+      const r = calcForProvider(activeProvider, chatCtx);
+      document.getElementById("activeBizName").textContent = activeProvider ? `${activeProvider.name} (${activeProvider.area})` : "מחירון ממוצע";
+      document.getElementById("priceOut").textContent = `₪${r.total.toLocaleString("he-IL")}`;
+      document.getElementById("certaintyPill").textContent = `ודאות: ${r.certainty}%`;
+      const bindEl = document.getElementById("bindingPill");
+      bindEl.textContent = r.binding;
+      bindEl.className = r.hasArea ? "pill" : "pill warn";
+      document.getElementById("metaPill").textContent = `${TRADE_LABELS[chatCtx.trade]} • ${r.area} מ"ר • מינימום ₪${r.minFee.toLocaleString("he-IL")}`;
+
+      document.getElementById("breakdownList").innerHTML = [
+        `בסיס עבודה: ${r.area} מ"ר × ₪${r.base} = ₪${(r.area * r.base).toLocaleString("he-IL")}`,
+        `תוספת תשתית/מצב: +₪${(r.area * chatCtx.add).toLocaleString("he-IL")}`,
+        `פירוק/פינוי/תכולה: +₪${chatCtx.flat.toLocaleString("he-IL")}`,
+        r.area > 0 && r.raw < r.minFee ? `הופעל מינימום ספק: ₪${r.minFee.toLocaleString("he-IL")}` : `מינימום הזמנה: ₪${r.minFee.toLocaleString("he-IL")}`
+      ].map(x => `<li>${x}</li>`).join("");
+    }
+
+    function addMsg(role, text) {
+      const log = document.getElementById("chatLog");
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+      div.textContent = text;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function handleChat(text) {
+      const q = text.trim();
+      if (!q) return;
+      addMsg("user", q);
+
+      if (/גינון/.test(q)) {
+        addMsg("ai", "לא כללנו גינון כללי כי הוא תלוי-שטח ומוביל להצעות לא מחייבות. אפשר להמשיך עם דשא סינתטי, צבע/סיוד או ריצוף.");
+        return;
+      }
+      if (/צבע|סיוד|קיר/.test(q)) chatCtx.trade = "paint";
+      else if (/ריצוף|אריח|חיפוי|פורצלן/.test(q)) chatCtx.trade = "tiles";
+      else if (/דשא|סינתטי/.test(q)) chatCtx.trade = "grass";
+
+      const m = q.match(/(\d{1,4})\s*(מ"ר|מטר)?/);
+      if (m) chatCtx.area = Number(m[1]);
+      if (/חול|אדמה|קילופ|שפכטל/.test(q)) chatCtx.add = 35;
+      if (/גדול|פורצלן/.test(q)) chatCtx.add = 25;
+      if (/פירוק כבד|ריצוף ישן/.test(q)) chatCtx.flat = 1400;
+      else if (/פינוי|פירוק|מרוהט/.test(q)) chatCtx.flat = 450;
+
+      syncInputsFromCtx();
+      renderQuote();
+      const r = calcForProvider(activeProvider, chatCtx);
+      const followUp = r.area < 5 ? "\nכדי להפוך את זה להצעה מחייבת, כתוב לי כמה מ\"ר השטח." : "\nרוצה שאעביר אותך להשוואת ספקים או לסגירת ליד?";
+      addMsg("ai", `עדכנתי ל-${TRADE_LABELS[chatCtx.trade]} (${chatCtx.area} מ"ר) -> ₪${r.total.toLocaleString("he-IL")} (${r.binding}, ודאות ${r.certainty}%).${followUp}`);
+    }
+
+    function renderSearchAndCompare() {
+      const fTrade = document.getElementById("filterTrade").value;
+      const fArea = document.getElementById("filterArea").value.trim().toLowerCase();
+      const list = providers.filter(p =>
+        (fTrade === "all" || p.trade === fTrade) &&
+        (!fArea || p.name.toLowerCase().includes(fArea) || p.area.toLowerCase().includes(fArea))
+      );
+
+      const grid = document.getElementById("bizGrid");
+      grid.innerHTML = list.map(p => {
+        const q = calcForProvider(p, { ...chatCtx, trade: p.trade });
+        const wa = normalizePhone(p.phone);
+        const isActive = activeProvider && activeProvider.id === p.id;
+        return `
+          <div class="biz-card ${isActive ? "active" : ""}">
+            <div>
+              <strong>${p.name}</strong>
+              <div style="font-size:0.84rem;color:#556273;">${TRADE_LABELS[p.trade]} • ${p.area}</div>
+              <div style="margin:6px 0;font-weight:800;color:#0f766e;">₪${p.base}/מ"ר • מינימום ₪${p.min} • זמינות ${p.eta} ימים</div>
+              <div style="font-size:0.83rem;">${p.warranty || ""}</div>
+              <div style="font-size:0.84rem;margin-top:4px;">הצעה משוערת עבורך: <strong>₪${q.total.toLocaleString("he-IL")}</strong></div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="cta" type="button" onclick="selectProvider(${p.id})">החל מחירון</button>
+              ${wa ? `<a class="btn btn-light" target="_blank" href="https://wa.me/${wa}?text=${encodeURIComponent(buildLeadText(p))}">וואטסאפ</a>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("") || "<p>לא נמצאו ספקים מתאימים.</p>";
+
+      const cmpList = providers.filter(p => p.trade === chatCtx.trade);
+      document.getElementById("compareTable").innerHTML = `
+        <thead><tr><th>ספק</th><th>אזור</th><th>בסיס</th><th>מינימום</th><th>זמינות</th><th>הצעה על השאלון</th></tr></thead>
+        <tbody>${cmpList.map(p => {
+          const q = calcForProvider(p, chatCtx);
+          return `<tr><td>${p.name}</td><td>${p.area}</td><td>₪${p.base}</td><td>₪${p.min}</td><td>${p.eta} ימים</td><td><strong>₪${q.total.toLocaleString("he-IL")}</strong></td></tr>`;
+        }).join("")}</tbody>
+      `;
+    }
+
+    window.selectProvider = (id) => {
+      activeProvider = providers.find(p => p.id === id) || null;
+      if (activeProvider) {
+        chatCtx.trade = activeProvider.trade;
+        syncInputsFromCtx();
+      }
+      renderQuote();
+      switchView("chat");
+      document.getElementById("chatStatus").textContent = `הוחל המחירון של ${activeProvider.name}.`;
+    };
+
+    function buildLeadText(prov = activeProvider) {
+      const r = calcForProvider(prov, chatCtx);
+      const name = document.getElementById("leadName").value.trim() || "לקוח";
+      const phone = document.getElementById("leadPhone").value.trim() || "לא צוין";
+      const city = document.getElementById("leadCity").value.trim() || "לא צוינה";
+      const time = document.getElementById("leadTime").value.trim() || "גמיש";
+      return [
+        "ליד מסונן — מוכן לשיחה ללא ביקור הערכה:",
+        `ספק יעד: ${prov ? prov.name : "מחירון ממוצע"}`,
+        `מקצוע: ${TRADE_LABELS[chatCtx.trade]} | שטח: ${chatCtx.area} מ"ר`,
+        `תוספת מ"ר: ₪${chatCtx.add} | פירוק/פינוי: ₪${chatCtx.flat}`,
+        `הצעה: ₪${r.total.toLocaleString("he-IL")} (${r.binding}, ודאות ${r.certainty}%)`,
+        `לקוח: ${name} | טלפון: ${phone} | עיר: ${city} | זמן: ${time}`
+      ].join("\n");
+    }
+
+    function switchView(view) {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+      ["chat", "search", "register", "lead"].forEach(v => document.getElementById("view-" + v).classList.toggle("hidden", v !== view));
+      if (view === "search") renderSearchAndCompare();
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(b => b.onclick = () => switchView(b.dataset.view));
+    document.getElementById("goLeadBtn").onclick = () => { switchView("lead"); document.getElementById("leadBox").textContent = buildLeadText(); };
+
+    ["tradeSel", "areaInp", "addSel", "flatSel"].forEach(id => {
+      document.getElementById(id).oninput = () => {
+        chatCtx.trade = document.getElementById("tradeSel").value;
+        chatCtx.area = Math.max(0, Number(document.getElementById("areaInp").value) || 0);
+        chatCtx.add = Number(document.getElementById("addSel").value) || 0;
+        chatCtx.flat = Number(document.getElementById("flatSel").value) || 0;
+        renderQuote();
+      };
+    });
+
+    document.getElementById("chatSend").onclick = () => {
+      const inp = document.getElementById("chatInput");
+      handleChat(inp.value);
+      inp.value = "";
+    };
+    document.querySelectorAll("[data-q]").forEach(b => b.onclick = () => handleChat(b.dataset.q));
+
+    ["filterTrade", "filterArea"].forEach(id => document.getElementById(id).oninput = renderSearchAndCompare);
+
+    document.getElementById("saveBizBtn").onclick = () => {
+      const name = document.getElementById("regName").value.trim();
+      if (!name) { document.getElementById("regStatus").textContent = "נא להזין שם עסק."; return; }
+      const item = {
+        id: Date.now(),
+        name,
+        phone: document.getElementById("regPhone").value.trim(),
+        area: document.getElementById("regArea").value.trim() || "ארצי",
+        trade: document.getElementById("regTrade").value,
+        base: Math.max(10, Number(document.getElementById("regBase").value) || 120),
+        min: Math.max(500, Number(document.getElementById("regMin").value) || 1500),
+        eta: Math.max(1, Number(document.getElementById("regEta").value) || 3),
+        warranty: document.getElementById("regWarranty").value.trim() || "הצעה לפי שאלון"
+      };
+      providers.unshift(item);
+      saveProviders();
+      activeProvider = item;
+      chatCtx.trade = item.trade;
+      syncInputsFromCtx();
+      renderQuote();
+      document.getElementById("regStatus").textContent = `העסק "${name}" נשמר והופעל במחשבון.`;
+    };
+
+    document.getElementById("exportJsonBtn").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(JSON.stringify(providers, null, 2));
+        document.getElementById("regStatus").textContent = "גיבוי JSON של הספקים הועתק ללוח.";
+      } catch {
+        document.getElementById("regStatus").textContent = "לא ניתן להעתיק אוטומטית בדפדפן זה.";
       }
     };
 
-    const config = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
-    const state = { trade: "grass", values: {} };
-
-    function initTrade(trade) {
-      state.trade = trade;
-      const cfg = config[trade];
-      state.values[trade] = {};
-      const container = document.getElementById("fields");
-      container.innerHTML = "";
-
-      cfg.fields.forEach((f) => {
-        const wrap = document.createElement("div");
-        const lbl = document.createElement("label");
-        lbl.textContent = f.label;
-        wrap.appendChild(lbl);
-
-        if (f.type === "number") {
-          const inp = document.createElement("input");
-          inp.type = "number";
-          inp.min = f.min || 1;
-          inp.value = f.value;
-          state.values[trade][f.id] = Number(f.value);
-          inp.addEventListener("input", () => {
-            state.values[trade][f.id] = Math.max(f.min || 1, Number(inp.value) || 0);
-            renderQuote();
-          });
-          wrap.appendChild(inp);
-        } else {
-          const sel = document.createElement("select");
-          f.options.forEach((o, i) => {
-            const opt = document.createElement("option");
-            opt.value = i;
-            opt.textContent = o.label;
-            sel.appendChild(opt);
-          });
-          state.values[trade][f.id] = 0;
-          sel.addEventListener("change", () => {
-            state.values[trade][f.id] = Number(sel.value);
-            renderQuote();
-          });
-          wrap.appendChild(sel);
-        }
-        container.appendChild(wrap);
-      });
-
-      syncProviderInputs();
+    document.getElementById("clearProviderBtn").onclick = () => {
+      activeProvider = null;
       renderQuote();
-    }
+      document.getElementById("chatStatus").textContent = "חזרת למחירון הממוצע.";
+    };
 
-    function syncProviderInputs() {
-      const cfg = config[state.trade];
-      const f1 = cfg.fields[1].options[state.values[state.trade][cfg.fields[1].id] || 0];
-      const f2 = cfg.fields[2].options
+    document.getElementById("resetAllBtn").onclick = () => {
+      localStorage.removeItem(STORAGE_KEY);
+      providers = structuredClone(SEED_PROVIDERS);
+      activeProvider = null;
+      chatCtx = { trade: "grass", area: 25, add: 0, flat: 0 };
+      syncInputsFromCtx();
+      renderQuote();
+      renderSearchAndCompare();
+      document.getElementById("chatStatus").textContent = "הנתונים אופסו לברירת מחדל.";
+    };
+
+    document.getElementById("buildLeadBtn").onclick = () => {
+      document.getElementById("leadBox").textContent = buildLeadText();
+      document.getElementById("leadStatus").textContent = "סיכום הליד הופק.";
+    };
+    document.getElementById("copyLeadBtn").onclick = async () => {
+      const txt = buildLeadText();
+      document.getElementById("leadBox").textContent = txt;
+      try {
+        await navigator.clipboard.writeText(txt);
+        document.getElementById("leadStatus").textContent = "הסיכום הועתק ללוח.";
+      } catch {
+        document.getElementById("leadStatus").textContent = "סמן והעתק מהתיבה.";
+      }
+    };
+    const openWa = () => {
+      const wa = activeProvider ? normalizePhone(activeProvider.phone) : "";
+      const url = wa
+        ? `https://wa.me/${wa}?text=${encodeURIComponent(buildLeadText())}`
+        : `https://wa.me/?text=${encodeURIComponent(buildLeadText())}`;
+      window.open(url, "_blank");
+    };
+    document.getElementById("quickWaBtn").onclick = openWa;
+    document.getElementById("sendLeadWaBtn").onclick = openWa;
+
+    addMsg("ai", "שלום! אני סוכן ההצעות של FixQuote. כתוב לי מה צריך לעשות (דשא סינתטי, צבע/סיוד או ריצוף) ואחשב הצעה עם רמת ודאות ופירוט.");
+    syncInputsFromCtx();
+    renderQuote();
+  </script>
+</body>
+</html>
