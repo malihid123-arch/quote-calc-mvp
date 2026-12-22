@@ -6,16 +6,18 @@
   <title>FixQuote — הצעות מחיר מדויקות</title>
   <style>
     :root {
-      --bg: #f6f7f8;
+      --bg: #f3f6f8;
       --surface: #ffffff;
-      --surface-alt: #f1f4f6;
-      --ink: #111827;
-      --muted: #5b6575;
-      --line: #e2e7ec;
-      --brand: #0f6b64;
-      --brand-soft: #eaf5f3;
-      --warn-bg: #fef6e4;
-      --warn-ink: #854d0e;
+      --surface-alt: #f8fafc;
+      --ink: #0f172a;
+      --muted: #556273;
+      --line: #dce4ec;
+      --brand: #0f766e;
+      --neon: #14b8a6;
+      --glow: #5eead4;
+      --brand-soft: #e6f4f1;
+      --warn-bg: #fef3c7;
+      --warn-ink: #92400e;
     }
     * { box-sizing: border-box; }
     body {
@@ -24,21 +26,32 @@
       background: var(--bg);
       color: var(--ink);
       line-height: 1.5;
-      padding: 18px 14px 40px;
+      padding: 16px 14px 44px;
     }
-    .container { max-width: 960px; margin: 0 auto; }
+    .container { max-width: 980px; margin: 0 auto; }
 
-    /* Header */
+    /* Header & Logo */
     .topbar {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
-    .brand-title { margin: 0; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
-    .brand-sub { margin: 2px 0 0; font-size: 0.9rem; color: var(--muted); }
+    .brand-lockup { display: flex; align-items: center; gap: 12px; }
+    .logo-mark {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #0f172a 0%, #115e59 100%);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 0 1px rgba(94, 234, 212, 0.35), 0 8px 20px rgba(20, 184, 166, 0.22);
+      flex-shrink: 0;
+    }
+    .brand-title { margin: 0; font-size: 1.35rem; font-weight: 900; letter-spacing: -0.02em; }
+    .brand-sub { margin: 1px 0 0; font-size: 0.88rem; color: var(--muted); }
     .topbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
     /* Navigation */
@@ -49,7 +62,7 @@
       padding: 6px;
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 14px;
+      border-radius: 16px;
       margin-bottom: 14px;
     }
     .nav-btn {
@@ -58,21 +71,81 @@
       background: transparent;
       color: var(--muted);
       padding: 10px 14px;
-      border-radius: 10px;
+      border-radius: 11px;
       font-weight: 700;
       font-size: 0.92rem;
       cursor: pointer;
       white-space: nowrap;
     }
-    .nav-btn.active { background: var(--ink); color: #fff; }
+    .nav-btn.active {
+      background: var(--ink);
+      color: var(--glow);
+      box-shadow: inset 0 0 0 1px rgba(94, 234, 212, 0.35);
+    }
+
+    /* Hero Quote (Glowing Teal) */
+    .hero-quote {
+      background: linear-gradient(135deg, #0f172a 0%, #0d3b3a 62%, #0f766e 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+      border: 1px solid rgba(94, 234, 212, 0.25);
+    }
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .hero-price {
+      font-size: 2.3rem;
+      font-weight: 900;
+      color: var(--glow);
+      text-shadow: 0 0 22px rgba(94, 234, 212, 0.35);
+      line-height: 1.05;
+    }
+    .hero-sub { font-size: 0.88rem; color: #cbd5e1; margin-top: 4px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+    .pill {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(94, 234, 212, 0.14);
+      color: var(--glow);
+      border: 1px solid rgba(94, 234, 212, 0.28);
+    }
+    .pill.warn { background: var(--warn-bg); color: var(--warn-ink); border-color: transparent; }
+    .breakdown {
+      margin: 12px 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+      font-size: 0.86rem;
+      color: #e2e8f0;
+    }
+    .breakdown li {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
 
     /* Cards & Layout */
     .card {
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 20px;
       margin-bottom: 14px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
     }
     .card-head {
       display: flex;
@@ -82,9 +155,8 @@
       gap: 8px;
       margin-bottom: 14px;
     }
-    .card-title { margin: 0; font-size: 1.05rem; font-weight: 800; }
-    .card-note { font-size: 0.85rem; color: var(--muted); }
-
+    .card-title { margin: 0; font-size: 1.06rem; font-weight: 800; }
+    .card-note { font-size: 0.84rem; color: var(--muted); }
     .two-col {
       display: grid;
       grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
@@ -98,70 +170,28 @@
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 12px;
     }
-    label { display: block; font-size: 0.84rem; font-weight: 700; color: #374151; margin-bottom: 5px; }
+    label { display: block; font-size: 0.84rem; font-weight: 700; color: #334155; margin-bottom: 5px; }
     input, select {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid var(--line);
-      border-radius: 10px;
+      border-radius: 11px;
       background: #fff;
       color: var(--ink);
       font-size: 0.95rem;
       font-family: inherit;
     }
-    input:focus, select:focus { outline: 2px solid rgba(15, 107, 100, 0.22); border-color: var(--brand); }
-
-    /* Quote Summary */
-    .quote-card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 14px;
-    }
-    .quote-top {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 14px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--line);
-    }
-    .quote-amount { font-size: 2.15rem; font-weight: 900; color: var(--ink); line-height: 1.05; }
-    .quote-provider { font-size: 0.88rem; color: var(--muted); margin-top: 4px; }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .chip {
-      font-size: 0.8rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--brand-soft);
-      color: var(--brand);
-    }
-    .chip.warn { background: var(--warn-bg); color: var(--warn-ink); }
-    .breakdown {
-      margin: 12px 0 0;
-      padding: 0;
-      list-style: none;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 8px;
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
-    .breakdown li {
-      background: var(--surface-alt);
-      padding: 8px 11px;
-      border-radius: 10px;
+    input:focus, select:focus {
+      outline: 2px solid rgba(20, 184, 166, 0.35);
+      border-color: var(--neon);
     }
 
     /* Buttons */
     button, a.btn {
       font-family: inherit;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 0.9rem;
-      border-radius: 10px;
+      border-radius: 11px;
       padding: 9px 14px;
       cursor: pointer;
       text-decoration: none;
@@ -171,16 +201,20 @@
       gap: 6px;
       border: 1px solid transparent;
     }
-    .btn-primary { background: var(--brand); color: #fff; }
-    .btn-secondary { background: var(--surface-alt); color: var(--ink); border-color: var(--line); }
-    .btn-ghost { background: transparent; color: var(--muted); border-color: var(--line); }
+    .btn-neon {
+      background: var(--neon);
+      color: #042f2e;
+      box-shadow: 0 0 18px rgba(20, 184, 166, 0.35);
+    }
+    .btn-secondary { background: #eef2f6; color: var(--ink); border-color: var(--line); }
+    .btn-ghost { background: var(--surface); color: var(--muted); border-color: var(--line); }
 
     /* Chat */
     .chat-box {
       height: 270px;
       overflow-y: auto;
       border: 1px solid var(--line);
-      border-radius: 12px;
+      border-radius: 14px;
       background: var(--surface-alt);
       padding: 12px;
       display: flex;
@@ -189,13 +223,13 @@
     }
     .bubble {
       max-width: 85%;
-      padding: 10px 12px;
-      border-radius: 12px;
+      padding: 10px 13px;
+      border-radius: 13px;
       font-size: 0.92rem;
       white-space: pre-line;
     }
-    .bubble.bot { background: var(--surface); border: 1px solid var(--line); align-self: flex-start; }
-    .bubble.user { background: var(--ink); color: #fff; align-self: flex-end; }
+    .bubble.bot { background: #fff; border: 1px solid var(--line); align-self: flex-start; }
+    .bubble.user { background: linear-gradient(135deg, #0f766e, #14b8a6); color: #fff; align-self: flex-end; }
     .chat-row { display: flex; gap: 8px; margin-top: 10px; }
     .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 
@@ -207,15 +241,15 @@
     }
     .provider-item {
       border: 1px solid var(--line);
-      border-radius: 14px;
+      border-radius: 15px;
       padding: 15px;
-      background: #fff;
+      background: #fafbfd;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 12px;
     }
-    .provider-item.selected { border-color: var(--brand); background: var(--brand-soft); }
+    .provider-item.selected { border-color: var(--neon); background: var(--brand-soft); }
     .provider-name { font-weight: 800; font-size: 1rem; }
     .provider-meta { font-size: 0.84rem; color: var(--muted); margin-top: 2px; }
     .provider-price { font-weight: 800; color: var(--brand); margin-top: 8px; font-size: 0.95rem; }
@@ -228,7 +262,7 @@
     .summary-box {
       margin-top: 12px;
       background: var(--surface-alt);
-      border: 1px solid var(--line);
+      border: 1px dashed #94a3b8;
       border-radius: 12px;
       padding: 12px;
       white-space: pre-line;
@@ -241,9 +275,18 @@
 <body>
   <div class="container">
     <header class="topbar">
-      <div>
-        <h1 class="brand-title">FixQuote</h1>
-        <p class="brand-sub">הצעות מחיר מבוססות נוסחה — דשא סינתטי, צבע וסיוד, ריצוף וחיפוי</p>
+      <div class="brand-lockup">
+        <div class="logo-mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+            <path d="M5 19L12 7L17 15L23 6" stroke="#5eead4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="23" cy="6" r="2.6" fill="#14b8a6"/>
+            <path d="M5 23H23" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">FixQuote</h1>
+          <p class="brand-sub">הצעות מחיר מדויקות · דשא סינתטי, צבע וסיוד, ריצוף וחיפוי</p>
+        </div>
       </div>
       <div class="topbar-actions">
         <button class="btn btn-ghost" id="useAverageBtn" type="button">מחירון ממוצע</button>
@@ -258,36 +301,35 @@
       <button class="nav-btn" data-tab="lead" type="button">שליחת ליד</button>
     </nav>
 
-    <section class="quote-card" aria-label="סיכום הצעה">
-      <div class="quote-top">
+    <section class="hero-quote" aria-label="סיכום הצעה">
+      <div class="hero-top">
         <div>
-          <div class="quote-amount" id="quotePrice">₪0</div>
-          <div class="quote-provider" id="quoteProvider">מחירון ממוצע</div>
-          <div class="chips">
-            <span class="chip" id="quoteStatus">הצעה מחייבת</span>
-            <span class="chip" id="quoteCertainty">ודאות 96%</span>
-            <span class="chip" id="quoteTradeChip">דשא סינתטי</span>
+          <div class="hero-price" id="quotePrice">₪0</div>
+          <div class="hero-sub" id="quoteProvider">מחירון ממוצע</div>
+          <div class="pills">
+            <span class="pill" id="quoteStatus">הצעה מחייבת</span>
+            <span class="pill" id="quoteCertainty">ודאות 96%</span>
+            <span class="pill" id="quoteTradeChip">דשא סינתטי</span>
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="btn btn-primary" id="toLeadBtn" type="button">המשך לליד</button>
+          <button class="btn btn-neon" id="toLeadBtn" type="button">המשך לליד</button>
           <button class="btn btn-secondary" id="quickWaBtn" type="button">וואטסאפ</button>
         </div>
       </div>
       <ul class="breakdown" id="breakdown"></ul>
     </section>
 
-    <!-- Tab 1: Quote & Chat -->
     <main id="tab-quote" class="two-col">
       <div class="card">
         <div class="card-head">
           <h2 class="card-title">שיחה עם סוכן ההצעות</h2>
-          <span class="card-note">מעדכן פרמטרים אוטומטית</span>
+          <span class="card-note">מסנכרן פרמטרים בזמן אמת</span>
         </div>
         <div class="chat-box" id="chatBox"></div>
         <div class="chat-row">
           <input id="chatInput" placeholder="למשל: 35 מטר דשא על חול עם פירוק" />
-          <button class="btn btn-primary" id="chatSendBtn" type="button">שלח</button>
+          <button class="btn btn-neon" id="chatSendBtn" type="button">שלח</button>
         </div>
         <div class="presets">
           <button class="btn btn-ghost" type="button" data-preset="דשא סינתטי 30 מטר על בטון">דשא 30 מ"ר</button>
@@ -335,7 +377,6 @@
       </div>
     </main>
 
-    <!-- Tab 2: Providers & Compare -->
     <section id="tab-providers" class="card hidden">
       <div class="card-head">
         <h2 class="card-title">בעלי עסקים רשומים</h2>
@@ -367,7 +408,6 @@
       </div>
     </section>
 
-    <!-- Tab 3: Register Provider -->
     <section id="tab-register" class="card hidden">
       <div class="card-head">
         <h2 class="card-title">הרשמת בעל עסק</h2>
@@ -391,13 +431,12 @@
         <div><label for="regNotes">תנאי סף / אחריות</label><input id="regNotes" placeholder="ללא ביקור כשהשטח מדוד" /></div>
       </div>
       <div class="topbar-actions" style="margin-top:14px;">
-        <button class="btn btn-primary" id="saveProviderBtn" type="button">שמור והפעל</button>
+        <button class="btn btn-neon" id="saveProviderBtn" type="button">שמור והפעל</button>
         <button class="btn btn-secondary" id="copyJsonBtn" type="button">העתק JSON</button>
       </div>
       <div class="feedback" id="regFeedback"></div>
     </section>
 
-    <!-- Tab 4: Lead -->
     <section id="tab-lead" class="card hidden">
       <div class="card-head">
         <h2 class="card-title">סגירת ליד מסונן</h2>
@@ -410,7 +449,7 @@
         <div><label for="leadTime">זמן נוח לשיחה</label><input id="leadTime" placeholder="אחה״צ" /></div>
       </div>
       <div class="topbar-actions" style="margin-top:14px;">
-        <button class="btn btn-primary" id="genLeadBtn" type="button">עדכן תקציר</button>
+        <button class="btn btn-neon" id="genLeadBtn" type="button">עדכן תקציר</button>
         <button class="btn btn-secondary" id="copyLeadBtn" type="button">העתק</button>
         <button class="btn btn-secondary" id="sendLeadWaBtn" type="button">שלח לוואטסאפ</button>
       </div>
@@ -420,7 +459,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "fixquote_clean_v1";
+    const STORAGE_KEY = "fixquote_neon_v1";
     const TRADE_NAMES = { grass: "דשא סינתטי", paint: "צבע וסיוד", tiles: "ריצוף וחיפוי" };
     const AVG_BASE = { grass: 145, paint: 36, tiles: 165 };
     const AVG_MIN = { grass: 1800, paint: 1400, tiles: 2200 };
@@ -475,7 +514,7 @@
       quotePrice.textContent = `₪${q.total.toLocaleString("he-IL")}`;
       quoteProvider.textContent = activeProvider ? `${activeProvider.name} · ${activeProvider.area}` : "מחירון ממוצע";
       quoteStatus.textContent = q.binding ? "הצעה מחייבת" : "טווח הערכה (נא להזין שטח)";
-      quoteStatus.className = q.binding ? "chip" : "chip warn";
+      quoteStatus.className = q.binding ? "pill" : "pill warn";
       quoteCertainty.textContent = `ודאות ${q.certainty}%`;
       quoteTradeChip.textContent = TRADE_NAMES[state.trade];
 
@@ -553,7 +592,7 @@
               <div class="provider-meta" style="margin-top:6px;">הצעה עבורך: <strong>₪${q.total.toLocaleString("he-IL")}</strong></div>
             </div>
             <div class="topbar-actions">
-              <button class="btn btn-primary" type="button" onclick="pickProvider(${p.id})">החל מחירון</button>
+              <button class="btn btn-neon" type="button" onclick="pickProvider(${p.id})">החל מחירון</button>
               ${wa ? `<a class="btn btn-secondary" target="_blank" href="https://wa.me/${wa}?text=${encodeURIComponent(buildLeadSummary())}">וואטסאפ</a>` : ""}
             </div>
           </div>
