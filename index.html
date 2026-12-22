@@ -32,7 +32,7 @@
         var(--bg);
       color: var(--ink);
       line-height: 1.5;
-      padding: 14px 12px 112px;
+      padding: 14px 12px 124px;
       min-height: 100vh;
     }
 
@@ -42,7 +42,7 @@
     .topbar {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
       margin-bottom: 12px;
       background: var(--surface);
       border: 1px solid var(--line);
@@ -85,10 +85,10 @@
       background: var(--neon);
       box-shadow: 0 0 12px rgba(20, 184, 166, 0.7);
     }
-    .brand-sub { margin: 2px 0 0; font-size: 0.83rem; color: var(--muted); }
+    .brand-sub { margin: 2px 0 0; font-size: 0.84rem; color: var(--muted); }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-    /* Navigation - Mobile Safe */
+    /* Navigation */
     .nav {
       display: flex;
       gap: 6px;
@@ -326,18 +326,19 @@
       bottom: 14px;
       z-index: 60;
       border-radius: 999px;
-      padding: 11px 16px;
+      padding: 10px 15px;
       background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);
       color: var(--glow);
-      border: 1px solid rgba(94, 234, 212, 0.55);
-      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.28), 0 0 22px rgba(20, 184, 166, 0.32);
-      font-size: 0.88rem;
+      border: 1px solid rgba(94, 234, 212, 0.65);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+      font-size: 0.86rem;
       font-weight: 800;
+      opacity: 0.96;
     }
     .ai-drawer {
       position: fixed;
       left: 14px;
-      bottom: 68px;
+      bottom: 66px;
       width: min(360px, calc(100vw - 28px));
       z-index: 60;
       background: var(--surface);
@@ -396,7 +397,7 @@
           </div>
           <div>
             <h1 class="brand-title">FixQuote <span class="brand-dot" aria-hidden="true"></span></h1>
-            <p class="brand-sub">חיפוש בעלי עסקים והצעות מחיר · ללא גינון כללי</p>
+            <p class="brand-sub">בחר מקצוע ושטח — וקבל בעלי עסקים עם הצעה ברורה</p>
           </div>
         </div>
         <div class="actions">
@@ -412,31 +413,11 @@
       <button class="nav-btn" data-tab="lead" type="button">3. סגירת ליד</button>
     </nav>
 
-    <section class="hero-quote" aria-label="סיכום הצעה">
-      <div class="hero-top">
-        <div>
-          <div class="hero-label">הצעה מחושבת בזמן אמת</div>
-          <div class="hero-price" id="quotePrice">₪0</div>
-          <div class="hero-sub" id="quoteProvider">מחירון ממוצע</div>
-          <div class="pills">
-            <span class="pill" id="quoteStatus">הצעה מחייבת</span>
-            <span class="pill" id="quoteCertainty">ודאות 96%</span>
-            <span class="pill" id="quoteTradeChip">דשא סינתטי</span>
-          </div>
-        </div>
-        <div class="actions">
-          <button class="btn btn-neon" id="toLeadBtn" type="button">המשך לליד</button>
-          <button class="btn btn-secondary" id="quickWaBtn" type="button">וואטסאפ</button>
-        </div>
-      </div>
-      <ul class="breakdown" id="breakdown"></ul>
-    </section>
-
     <main id="tab-search">
       <div class="card">
         <div class="card-head">
-          <h2 class="card-title">בחר מקצוע ופרמטרים</h2>
-          <span class="card-note">עדכון מיידי לרשימה</span>
+          <h2 class="card-title">מה צריך לעשות?</h2>
+          <span class="card-note">דשא סינתטי · צבע · ריצוף</span>
         </div>
         <div class="trade-picker" id="tradePicker">
           <button class="trade-btn active" type="button" data-trade="grass">
@@ -454,8 +435,8 @@
         </div>
         <div class="form-grid">
           <div>
-            <label for="areaInput">שטח (מ"ר)</label>
-            <input id="areaInput" type="number" min="0" value="25" />
+            <label for="areaInput">כמה מ"ר?</label>
+            <input id="areaInput" type="number" min="0" value="0" placeholder="למשל: 25" />
           </div>
           <div>
             <label for="addSelect">תשתית / מצב (למ"ר)</label>
@@ -474,7 +455,7 @@
             </select>
           </div>
           <div>
-            <label for="filterText">סינון אזור או שם עסק</label>
+            <label for="filterText">אזור או שם עסק</label>
             <input id="filterText" placeholder="מרכז, שרון, חיפה..." />
           </div>
           <div>
@@ -489,6 +470,26 @@
         <div class="feedback" id="quoteFeedback"></div>
       </div>
 
+      <section class="hero-quote" id="quoteSection" aria-label="סיכום הצעה">
+        <div class="hero-top">
+          <div>
+            <div class="hero-label">הצעה מחושבת לפי הבחירה שלך</div>
+            <div class="hero-price" id="quotePrice">₪0</div>
+            <div class="hero-sub" id="quoteProvider">מחירון ממוצע</div>
+            <div class="pills">
+              <span class="pill" id="quoteStatus">הזן שטח לחישוב</span>
+              <span class="pill" id="quoteCertainty">ודאות --</span>
+              <span class="pill" id="quoteTradeChip">דשא סינתטי</span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-neon" id="toLeadBtn" type="button">המשך לליד</button>
+            <button class="btn btn-secondary" id="quickWaBtn" type="button">וואטסאפ</button>
+          </div>
+        </div>
+        <ul class="breakdown" id="breakdown"></ul>
+      </section>
+
       <div class="card">
         <div class="card-head">
           <h2 class="card-title">בעלי עסקים מתאימים</h2>
@@ -497,7 +498,7 @@
         <div class="providers-grid" id="providersGrid"></div>
 
         <div class="card-head" style="margin-top:20px;">
-          <h3 class="card-title">השוואה צד-לצד על השאלון שלך</h3>
+          <h3 class="card-title">השוואה צד-לצד</h3>
           <span class="card-note" id="compareTradeNote"></span>
         </div>
         <div class="table-wrap">
@@ -575,7 +576,7 @@
   <button class="ai-fab" id="toggleAiBtn" type="button">צ'אט AI</button>
 
   <script>
-    const STORAGE_KEY = "fixquote_mobile_clean_v1";
+    const STORAGE_KEY = "fixquote_client_first_v1";
     const LEAD_KEY = "fixquote_lead_v1";
     const TRADE_NAMES = { grass: "דשא סינתטי", paint: "צבע וסיוד", tiles: "ריצוף וחיפוי" };
     const AVG_BASE = { grass: 145, paint: 36, tiles: 165 };
@@ -590,7 +591,7 @@
 
     let providers = loadJson(STORAGE_KEY, SEED);
     let activeProvider = null;
-    let state = { trade: "grass", area: 25, add: 0, flat: 0 };
+    let state = { trade: "grass", area: 0, add: 0, flat: 0 };
 
     function loadJson(key, fallback) {
       try {
@@ -617,14 +618,14 @@
       const raw = area * (base + s.add) + s.flat;
       const total = area === 0 ? 0 : Math.max(minFee, Math.round(raw));
       const binding = area >= 5;
-      const certainty = !binding ? 65 : (s.add === 0 && s.flat === 0 ? 96 : 91);
+      const certainty = area === 0 ? null : (!binding ? 65 : (s.add === 0 && s.flat === 0 ? 96 : 91));
       return { base, minFee, area, raw, total, binding, certainty };
     }
     function syncForm() {
       document.querySelectorAll(".trade-btn").forEach(b => {
         b.classList.toggle("active", b.dataset.trade === state.trade);
       });
-      areaInput.value = state.area;
+      areaInput.value = state.area === 0 ? "" : state.area;
       addSelect.value = String(state.add);
       flatSelect.value = String(state.flat);
     }
@@ -655,25 +656,25 @@
         `ספק: ${activeProvider ? activeProvider.name : "מחירון ממוצע"}`,
         `מקצוע: ${TRADE_NAMES[state.trade]} | שטח: ${state.area} מ"ר`,
         `תוספת מ"ר: ₪${state.add} | פירוק/פינוי: ₪${state.flat}`,
-        `הצעה: ₪${q.total.toLocaleString("he-IL")} (${q.binding ? "מחייבת" : "הערכה"}, ודאות ${q.certainty}%)`,
+        `הצעה: ₪${q.total.toLocaleString("he-IL")} (${q.area === 0 ? "ללא שטח" : q.binding ? "מחייבת" : "הערכה"})`,
         `לקוח: ${leadName.value.trim() || "-"} | טלפון: ${leadPhone.value.trim() || "-"}`,
         `עיר: ${leadCity.value.trim() || "-"} | זמן נוח: ${leadTime.value.trim() || "גמיש"}`
       ].join("\n");
     }
     function renderAll() {
       const q = calcQuote(activeProvider, state);
-      quotePrice.textContent = `₪${q.total.toLocaleString("he-IL")}`;
+      quotePrice.textContent = q.area === 0 ? "הזן שטח" : `₪${q.total.toLocaleString("he-IL")}`;
       quoteProvider.textContent = activeProvider ? `${activeProvider.name} · ${activeProvider.area}` : "מחירון ממוצע";
-      quoteStatus.textContent = q.binding ? "הצעה מחייבת" : "טווח הערכה (חסר שטח)";
+      quoteStatus.textContent = q.area === 0 ? "ממתין לשטח" : (q.binding ? "הצעה מחייבת" : "טווח הערכה");
       quoteStatus.className = q.binding ? "pill" : "pill warn";
-      quoteCertainty.textContent = `ודאות ${q.certainty}%`;
+      quoteCertainty.textContent = q.certainty === null ? "ודאות --" : `ודאות ${q.certainty}%`;
       quoteTradeChip.textContent = TRADE_NAMES[state.trade];
 
       breakdown.innerHTML = [
         `בסיס: ${q.area} מ"ר × ₪${q.base} = ₪${(q.area * q.base).toLocaleString("he-IL")}`,
         `תשתית/מצב: +₪${(q.area * state.add).toLocaleString("he-IL")}`,
         `פירוק/פינוי: +₪${state.flat.toLocaleString("he-IL")}`,
-        q.area > 0 && q.raw < q.minFee ? `הופעל מינימום: ₪${q.minFee.toLocaleString("he-IL")}` : `מינימום הזמנה: ₪${q.minFee.toLocaleString("he-IL")}`
+        `מינימום הזמנה: ₪${q.minFee.toLocaleString("he-IL")}`
       ].map(x => `<li>${x}</li>`).join("");
 
       leadSummary.textContent = buildLeadSummary();
@@ -690,12 +691,13 @@
       filtered.sort((a, b) => {
         if (sort === "eta") return a.eta - b.eta;
         if (sort === "name") return a.name.localeCompare(b.name, "he");
-        return calcQuote(a, state).total - calcQuote(b, state).total;
+        return calcQuote(a, { ...state, area: state.area || 25 }).total - calcQuote(b, { ...state, area: state.area || 25 }).total;
       });
 
       resultsCount.textContent = `${filtered.length} תוצאות ב-${TRADE_NAMES[state.trade]}`;
       providersGrid.innerHTML = filtered.map(p => {
-        const q = calcQuote(p, state);
+        const sample = { ...state, area: state.area || 25 };
+        const q = calcQuote(p, sample);
         const wa = normalizePhone(p.phone);
         const isSel = activeProvider && activeProvider.id === p.id;
         return `
@@ -705,7 +707,7 @@
               <div class="provider-meta">${p.area} · זמינות ${p.eta} ימים</div>
               <div class="provider-price">₪${p.base}/מ"ר · מינימום ₪${p.min.toLocaleString("he-IL")}</div>
               <div class="provider-meta">${p.notes || ""}</div>
-              <div class="provider-meta" style="margin-top:6px;">הצעה עבורך: <strong style="color:#0f766e;">₪${q.total.toLocaleString("he-IL")}</strong></div>
+              <div class="provider-meta" style="margin-top:6px;">ל-${sample.area} מ"ר: <strong style="color:#0f766e;">₪${q.total.toLocaleString("he-IL")}</strong></div>
             </div>
             <div class="actions">
               <button class="btn btn-neon" type="button" onclick="pickProvider(${p.id})">בחר ספק</button>
@@ -718,9 +720,9 @@
 
       compareTradeNote.textContent = TRADE_NAMES[state.trade];
       compareTable.innerHTML = `
-        <thead><tr><th>עסק</th><th>אזור</th><th>בסיס</th><th>מינימום</th><th>זמינות</th><th>הצעה</th></tr></thead>
+        <thead><tr><th>עסק</th><th>אזור</th><th>בסיס</th><th>מינימום</th><th>זמינות</th><th>ל-${state.area || 25} מ"ר</th></tr></thead>
         <tbody>${filtered.map(p => {
-          const q = calcQuote(p, state);
+          const q = calcQuote(p, { ...state, area: state.area || 25 });
           return `<tr><td>${p.name}</td><td>${p.area}</td><td>₪${p.base}</td><td>₪${p.min.toLocaleString("he-IL")}</td><td>${p.eta} ימים</td><td><strong style="color:#0f766e;">₪${q.total.toLocaleString("he-IL")}</strong></td></tr>`;
         }).join("")}</tbody>
       `;
@@ -739,7 +741,7 @@
       addBubble("user", t);
 
       if (/גינון/.test(t)) {
-        addBubble("bot", "לא כללנו גינון כללי כי הוא דורש ביקור פיזי ומייצר פערים במחיר. אפשר לבחור דשא סינתטי, צבע וסיוד או ריצוף.");
+        addBubble("bot", "לא כללנו גינון כללי כי הוא דורש ביקור פיזי. אפשר לבחור דשא סינתטי, צבע וסיוד או ריצוף.");
         return;
       }
       if (/צבע|סיוד|קיר/.test(t)) state.trade = "paint";
@@ -760,8 +762,7 @@
       syncForm();
       renderAll();
       const q = calcQuote(activeProvider, state);
-      const next = q.area < 5 ? "\nכתוב לי כמה מ\"ר כדי לקבל הצעה מחייבת." : "";
-      addBubble("bot", `עדכנתי את הדף ל-${TRADE_NAMES[state.trade]}, ${state.area} מ"ר — ₪${q.total.toLocaleString("he-IL")} (ודאות ${q.certainty}%).${next}`);
+      addBubble("bot", `עודכן ל-${TRADE_NAMES[state.trade]}, ${state.area || 0} מ"ר — ${q.area === 0 ? "הזן שטח לחישוב" : `₪${q.total.toLocaleString("he-IL")}`}.`);
     }
 
     window.pickProvider = id => {
@@ -850,7 +851,7 @@
       localStorage.removeItem(LEAD_KEY);
       providers = structuredClone(SEED);
       activeProvider = null;
-      state = { trade: "grass", area: 25, add: 0, flat: 0 };
+      state = { trade: "grass", area: 0, add: 0, flat: 0 };
       leadName.value = leadPhone.value = leadCity.value = leadTime.value = "";
       syncForm();
       renderAll();
