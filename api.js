@@ -1,7 +1,7 @@
 // api.js — חיבור FixQuote ל-Supabase עם גיבוי מקומי (localStorage)
 export const FQ_CONFIG = {
   SUPABASE_URL: "https://dhwcvhutbppharrwjnmx.supabase.co",
-  // החלף את המחרוזת שבתוך המירכאות במפתח anon / publishable מ-Supabase
+  // החלף את המחרוזת שבתוך המירכאות במפתח הציבורי (anon / publishable) מ-Supabase
   SUPABASE_ANON_KEY: "PASTE_YOUR_ANON_KEY_HERE"
 };
 
@@ -13,15 +13,21 @@ const headers = () => ({
 });
 
 async function sbFetch(path, options = {}) {
+  if (!FQ_CONFIG.SUPABASE_ANON_KEY || FQ_CONFIG.SUPABASE_ANON_KEY === "PASTE_YOUR_ANON_KEY_HERE") {
+    throw new Error("Missing SUPABASE_ANON_KEY");
+  }
+
   const url = `${FQ_CONFIG.SUPABASE_URL}/rest/v1/${path}`;
   const res = await fetch(url, {
     ...options,
     headers: { ...headers(), ...(options.headers || {}) }
   });
+
   if (!res.ok) {
     const errText = await res.text();
     throw new Error(`Supabase error ${res.status}: ${errText}`);
   }
+
   const text = await res.text();
   return text ? JSON.parse(text) : null;
 }
@@ -34,10 +40,14 @@ export const FixQuoteAPI = {
       if (Array.isArray(data) && data.length > 0) {
         localStorage.setItem("fq_providers_cache", JSON.stringify(data));
       }
-      return data || [];
+      return Array.isArray(data) ? data : [];
     } catch (err) {
       console.warn("FixQuoteAPI.getProviders fallback:", err.message);
-      return JSON.parse(localStorage.getItem("fq_providers_cache") || "[]");
+      try {
+        return JSON.parse(localStorage.getItem("fq_providers_cache") || "[]");
+      } catch {
+        return [];
+      }
     }
   },
 
@@ -91,10 +101,10 @@ export const FixQuoteAPI = {
         method: "POST",
         body: JSON.stringify({
           quote_id: quote?.quote_id || null,
-          provider_id: lead.provider_id || quote?.provider_id || null,
-          client_name: lead.client_name || "",
-          client_phone: lead.client_phone || "",
-          notes: lead.notes || "",
+          provider_id: lead?.provider_id || quote?.provider_id || null,
+          client_name: lead?.client_name || "",
+          client_phone: lead?.client_phone || "",
+          notes: lead?.notes || "",
           status: "new"
         })
       });
@@ -116,10 +126,19 @@ export const FixQuoteAPI = {
       price_delta: Number(price_delta),
       status: "pending_client_approval"
     };
-    return await sbFetch("change_orders", {
-      method: "POST",
-      body: JSON.stringify(payload)
-    });
+
+    try {
+      return await sbFetch("change_orders", {
+        method: "POST",
+        body: JSON.stringify(payload)
+      });
+    } catch (err) {
+      console.warn("FixQuoteAPI.createChangeOrder fallback:", err.message);
+      const local = JSON.parse(localStorage.getItem("fq_pending_change_orders") || "[]");
+      local.push({ ...payload, saved_offline_at: new Date().toISOString() });
+      localStorage.setItem("fq_pending_change_orders", JSON.stringify(local));
+      return [{ ...payload, offline: true }];
+    }
   }
 };
 
