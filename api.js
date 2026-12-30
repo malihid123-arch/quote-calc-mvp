@@ -1,8 +1,7 @@
 // api.js — חיבור FixQuote ל-Supabase עם גיבוי מקומי (localStorage)
 export const FQ_CONFIG = {
   SUPABASE_URL: "https://dhwcvhutbppharrwjnmx.supabase.co",
-  // החלף את המחרוזת שבתוך המירכאות במפתח הציבורי (anon / publishable) מ-Supabase
-  SUPABASE_ANON_KEY: "PASTE_YOUR_ANON_KEY_HERE"
+  SUPABASE_ANON_KEY: "sb_publishable_oAC8durqa8p5DSTPuycxfA_3B2uUzus"
 };
 
 const headers = () => ({
