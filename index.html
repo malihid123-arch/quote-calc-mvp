@@ -1,27 +1,27 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FixQuote — מחשבון הצעות מחיר והשוואת בעלי מקצוע</title>
+  <title>FixQuote — פיילוט גוש דן והשרון</title>
   <style>
     :root {
-      --bg: #f6f8fa;
+      --bg: #f4f7f5;
       --card: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --brand: #0f766e;
-      --brand-dark: #115e59;
-      --border: #e5e7eb;
-      --ok: #065f46;
-      --ok-bg: #ecfdf5;
-      --warn: #92400e;
-      --warn-bg: #fffbeb;
+      --text: #14221c;
+      --muted: #586961;
+      --brand: #0f5c43;
+      --brand-dark: #0a4230;
+      --border: #d7e2dc;
+      --warn-bg: #fff6dc;
+      --warn-border: #ead28b;
+      --ok-bg: #e7f6ee;
+      --ok-border: #9ad1b4;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
@@ -30,27 +30,27 @@
       background: var(--card);
       border-bottom: 1px solid var(--border);
       padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       position: sticky;
       top: 0;
-      z-index: 20;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      z-index: 10;
     }
     .brand { font-weight: 800; font-size: 1.15rem; color: var(--brand); }
-    .badge {
-      font-size: 0.78rem;
+    .pill {
       background: var(--ok-bg);
-      color: var(--ok);
+      color: var(--brand-dark);
+      border: 1px solid var(--ok-border);
       padding: 4px 10px;
       border-radius: 999px;
+      font-size: 0.82rem;
       font-weight: 600;
     }
     main {
-      max-width: 960px;
-      margin: 20px auto;
-      padding: 0 14px 90px;
+      max-width: 720px;
+      margin: 20px auto 64px;
+      padding: 0 14px;
       display: grid;
       gap: 16px;
     }
@@ -59,542 +59,241 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 18px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+      box-shadow: 0 2px 10px rgba(15, 92, 67, 0.04);
     }
-    h1 { margin: 0 0 6px; font-size: 1.45rem; }
-    h2 { margin: 0 0 12px; font-size: 1.1rem; }
-    .muted { color: var(--muted); font-size: 0.92rem; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px;
-    }
-    label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 4px; }
+    h1, h2 { margin: 0 0 12px; font-size: 1.15rem; }
+    .muted { color: var(--muted); font-size: 0.9rem; margin: 0 0 12px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 560px) { .grid-2 { grid-template-columns: 1fr; } }
+    label { display: block; font-weight: 600; font-size: 0.9rem; margin: 10px 0 4px; }
     input, select, textarea {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 10px;
-      font-size: 0.95rem;
+      font: inherit;
       background: #fff;
-      color: var(--text);
     }
+    textarea { min-height: 76px; resize: vertical; }
     button {
-      cursor: pointer;
-      border: none;
-      border-radius: 10px;
-      padding: 11px 16px;
-      font-weight: 700;
-      font-size: 0.95rem;
+      margin-top: 14px;
       background: var(--brand);
       color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
     }
-    button:hover { background: var(--brand-dark); }
-    button.secondary {
-      background: #eef2f7;
-      color: var(--text);
-    }
-    .providers {
-      display: grid;
-      gap: 10px;
+    button:hover:not(:disabled) { background: var(--brand-dark); }
+    button:disabled { opacity: 0.65; cursor: not-allowed; }
+    .quote-box {
       margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #f0f7f4;
+      border: 1px solid var(--ok-border);
+      font-weight: 700;
     }
-    .provider-item {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .provider-item.selected {
-      border-color: var(--brand);
-      background: #f0fdfa;
-    }
-    .price-box {
-      background: #f0fdfa;
-      border: 1px solid #99f6e4;
-      border-radius: 12px;
-      padding: 14px;
-      margin-top: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .price-big { font-size: 1.5rem; font-weight: 800; color: var(--brand-dark); }
-    .status-msg {
+    .status {
       margin-top: 10px;
       padding: 10px 12px;
       border-radius: 10px;
       font-size: 0.9rem;
       display: none;
     }
-    .status-msg.ok { display: block; background: var(--ok-bg); color: var(--ok); }
-    .status-msg.warn { display: block; background: var(--warn-bg); color: var(--warn); }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-    .tab-btn.active { outline: 2px solid var(--brand-dark); }
-    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-    footer {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.85rem;
-      padding: 20px 14px;
-    }
-    /* צ'אט צף */
-    .chat-fab {
-      position: fixed;
-      bottom: 18px;
-      left: 18px;
-      z-index: 40;
-      border-radius: 999px;
-      padding: 12px 16px;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.16);
-    }
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.45);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: #fff;
-      border-radius: 14px;
-      max-width: 520px;
-      width: 100%;
-      padding: 18px;
-      max-height: 85vh;
-      overflow: auto;
-    }
-    .chat-log {
-      display: grid;
-      gap: 8px;
-      margin: 10px 0;
-      max-height: 260px;
-      overflow: auto;
-    }
-    .bubble {
-      padding: 9px 12px;
-      border-radius: 12px;
-      font-size: 0.9rem;
-      background: #f3f4f6;
-    }
-    .bubble.user { background: #ccfbf1; align-self: start; }
+    .status.ok { display: block; background: var(--ok-bg); border: 1px solid var(--ok-border); color: var(--brand-dark); }
+    .status.warn { display: block; background: var(--warn-bg); border: 1px solid var(--warn-border); color: #6b5200; }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">FixQuote</div>
-    <span class="badge" id="apiStatusBadge">פיילוט גוש דן והשרון</span>
+    <div class="pill">פיילוט גוש דן והשרון</div>
   </header>
 
   <main>
     <section class="card">
-      <h1>הצעת מחיר שקופה — לפני שמתחילים</h1>
-      <p class="muted">
-        בחר תחום, הזן מ"ר והשווה ספקים מאומתים. כל שליחת ליד שומרת צילום מצב (Snapshot) של ההצעה.
-      </p>
-
-      <div class="tabs" role="tablist">
-        <button type="button" class="tab-btn active" data-trade="grass">דשא סינתטי</button>
-        <button type="button" class="tab-btn secondary" data-trade="paint">צבע</button>
-        <button type="button" class="tab-btn secondary" data-trade="tiles">ריצוף</button>
-      </div>
-
-      <div class="grid">
+      <h1>מחשבון הצעת מחיר</h1>
+      <div class="grid-2">
         <div>
-          <label for="sqmInput">שטח משוער (מ"ר)</label>
-          <input id="sqmInput" type="number" min="1" value="35" />
-        </div>
-        <div>
-          <label for="areaInput">אזור</label>
-          <select id="areaInput">
-            <option value="גוש דן">גוש דן</option>
-            <option value="השרון">השרון</option>
-            <option value="המרכז">המרכז</option>
+          <label for="trade">תחום</label>
+          <select id="trade">
+            <option value="synthetic_grass">דשא סינתטי</option>
+            <option value="painting">צבע ודירות</option>
+            <option value="tiling">ריצוף וחיפוי</option>
           </select>
         </div>
         <div>
-          <label for="prepInput">מורכבות הכנה / תשתית</label>
-          <select id="prepInput">
-            <option value="1">רגילה (x1.0)</option>
-            <option value="1.15">בינונית — פירוק/תיקונים (x1.15)</option>
-            <option value="1.3">גבוהה — שטח בעייתי (x1.3)</option>
-          </select>
+          <label for="sqm">שטח (מ"ר)</label>
+          <input id="sqm" type="number" min="1" value="40" />
         </div>
       </div>
-
-      <div class="providers" id="providersList"></div>
-
-      <div class="price-box">
-        <div>
-          <div class="muted" id="quoteMeta">מזהה הצעה: —</div>
-          <div class="price-big" id="calculatedPrice">₪0</div>
-        </div>
-        <div class="row-actions">
-          <button type="button" class="secondary" id="openTermsBtn">תקנון והבהרות</button>
-        </div>
-      </div>
+      <div class="quote-box" id="quote-summary">הערכת מחיר: ₪—</div>
     </section>
 
     <section class="card">
       <h2>שליחת ליד וסגירת הצעה</h2>
-      <form id="leadForm" class="grid">
-        <div>
-          <label for="clientName">שם מלא</label>
-          <input id="clientName" required placeholder="לדוגמה: דני כהן" />
-        </div>
-        <div>
-          <label for="clientPhone">טלפון (וואטסאפ)</label>
-          <input id="clientPhone" required placeholder="050-0000000" />
-        </div>
-        <div style="grid-column: 1 / -1;">
-          <label for="clientNotes">הערות לשטח</label>
-          <textarea id="clientNotes" rows="2" placeholder="קומה, מעלית, גישה לחצר..."></textarea>
-        </div>
-        <div style="grid-column: 1 / -1;" class="row-actions">
-          <button type="submit" id="submitLeadBtn">שלח בקשה ושמור Snapshot</button>
-        </div>
+      <form id="lead-form">
+        <label for="client-name">שם מלא</label>
+        <input id="client-name" type="text" placeholder="לדוגמה: דני כהן" required />
+
+        <label for="client-phone">טלפון (וואטסאפ)</label>
+        <input id="client-phone" type="tel" placeholder="050-0000000" required />
+
+        <label for="client-notes">הערות לשטח</label>
+        <textarea id="client-notes" placeholder="קומה, מעלית, גישה לחצר..."></textarea>
+
+        <button type="submit">שלח בקשה ושמור Snapshot</button>
+        <div id="lead-status" class="status"></div>
       </form>
-      <div id="leadStatus" class="status-msg"></div>
     </section>
 
     <section class="card">
       <h2>הצטרפות בעל מקצוע לפיילוט</h2>
       <p class="muted">הבקשה נכנסת לבדיקה (<code>pending_review</code>) לפני פרסום ללקוחות.</p>
-      <form id="providerForm" class="grid">
-        <div>
-          <label for="bizName">שם העסק</label>
-          <input id="bizName" required placeholder="דשא ירוק בע״מ" />
-        </div>
-        <div>
-          <label for="bizPhone">טלפון</label>
-          <input id="bizPhone" required placeholder="052-0000000" />
-        </div>
-        <div>
-          <label for="bizArea">אזור פעילות</label>
-          <input id="bizArea" required value="גוש דן והשרון" />
-        </div>
-        <div>
-          <label for="bizTrade">תחום</label>
-          <select id="bizTrade">
-            <option value="grass">דשא סינתטי</option>
-            <option value="paint">צבע</option>
-            <option value="tiles">ריצוף</option>
-          </select>
-        </div>
-        <div>
-          <label for="bizBase">מחיר בסיס למ"ר (₪)</label>
-          <input id="bizBase" type="number" min="1" required value="140" />
-        </div>
-        <div>
-          <label for="bizMin">מינימום הזמנה (₪)</label>
-          <input id="bizMin" type="number" min="0" required value="2500" />
-        </div>
-        <div style="grid-column: 1 / -1;">
-          <button type="submit">שלח פרטי ספק לבדיקה</button>
-        </div>
-      </form>
-      <div id="providerStatus" class="status-msg"></div>
-    </section>
+      <form id="provider-form">
+        <label for="biz-name">שם העסק</label>
+        <input id="biz-name" type="text" placeholder="דשא ירוק בע״מ" required />
 
-    <section class="card">
-      <h2>תיעוד שינוי / חריג בשטח (Change Order)</h2>
-      <form id="coForm" class="grid">
-        <div>
-          <label for="coQuoteId">מזהה הצעה (Quote ID)</label>
-          <input id="coQuoteId" placeholder="יתמלא אוטומטית מהמחשבון" />
+        <div class="grid-2">
+          <div>
+            <label for="biz-phone">טלפון</label>
+            <input id="biz-phone" type="tel" placeholder="052-0000000" required />
+          </div>
+          <div>
+            <label for="biz-area">אזור</label>
+            <input id="biz-area" type="text" placeholder="גוש דן והשרון" required />
+          </div>
         </div>
-        <div>
-          <label for="coDelta">הפרש מחיר (₪)</label>
-          <input id="coDelta" type="number" value="400" />
-        </div>
-        <div style="grid-column: 1 / -1;">
-          <label for="coReason">סיבת השינוי בשטח</label>
-          <input id="coReason" required placeholder="נדרש יישור בטון מקומי שלא נראה בתמונות" />
-        </div>
-        <div style="grid-column: 1 / -1;">
-          <button type="submit" class="secondary">תעד Change Order</button>
-        </div>
+
+        <label for="biz-trade">תחום התמחות</label>
+        <select id="biz-trade">
+          <option value="synthetic_grass">דשא סינתטי</option>
+          <option value="painting">צבע ודירות</option>
+          <option value="tiling">ריצוף וחיפוי</option>
+        </select>
+
+        <button type="submit">שלח בקשת הצטרפות</button>
+        <div id="provider-status" class="status"></div>
       </form>
-      <div id="coStatus" class="status-msg"></div>
     </section>
   </main>
 
-  <footer>FixQuote MVP • מחובר ל-Supabase עם גיבוי מקומי</footer>
+  <script type="module">
+    import { FixQuoteAPI } from "./api.js";
+    window.FixQuoteAPI = FixQuoteAPI;
 
-  <button type="button" class="chat-fab" id="openChatBtn">צ'אט עזרה</button>
-
-  <!-- מודאל תקנון -->
-  <div class="modal-backdrop" id="termsModal" aria-hidden="true">
-    <div class="modal">
-      <h2>תקנון והבהרות הצעת מחיר</h2>
-      <p class="muted">
-        המחיר במחשבון הוא אומדן מבוסס מ"ר ומינימום הזמנה. פערים שמתגלים בשטח מתועדים ב-Change Order
-        ומחייבים אישור לפני ביצוע.
-      </p>
-      <button type="button" class="secondary" id="closeTermsBtn">סגור</button>
-    </div>
-  </div>
-
-  <!-- מודאל צ'אט -->
-  <div class="modal-backdrop" id="chatModal" aria-hidden="true">
-    <div class="modal">
-      <h2>עוזר FixQuote</h2>
-      <div class="chat-log" id="chatLog">
-        <div class="bubble">היי! אפשר לשאול על חישוב מ"ר, מינימום הזמנה או Change Order.</div>
-      </div>
-      <div class="row-actions">
-        <input id="chatInput" placeholder="כתוב שאלה..." style="flex:1;" />
-        <button type="button" id="sendChatBtn">שלח</button>
-        <button type="button" class="secondary" id="closeChatBtn">סגור</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    // נתוני דמו (SEED) — יוחלפו אוטומטית בספקים מאומתים מ-Supabase אם קיימים
-    const SEED_PROVIDERS = [
-      { id: null, business_name: "ירוק פלוס התקנות", area: "גוש דן", trade: "grass", base_price_per_sqm: 135, min_order_fee: 2400, lead_time_days: 3 },
-      { id: null, business_name: "צבע וגימור תל אביב", area: "גוש דן", trade: "paint", base_price_per_sqm: 55, min_order_fee: 1800, lead_time_days: 2 },
-      { id: null, business_name: "אומנות הריצוף השרון", area: "השרון", trade: "tiles", base_price_per_sqm: 165, min_order_fee: 3200, lead_time_days: 5 }
-    ];
-
-    const state = {
-      trade: "grass",
-      providers: [...SEED_PROVIDERS],
-      selectedProviderIndex: 0,
-      lastQuote: null
+    const RATES = {
+      synthetic_grass: { label: "דשא סינתטי", perSqm: 145, min: 1800 },
+      painting: { label: "צבע ודירות", perSqm: 55, min: 1500 },
+      tiling: { label: "ריצוף וחיפוי", perSqm: 190, min: 2500 }
     };
 
-    const el = (id) => document.getElementById(id);
-
-    function setMsg(id, text, type = "ok") {
-      const box = el(id);
-      box.textContent = text;
-      box.className = `status-msg ${type}`;
-    }
-
-    function getFilteredProviders() {
-      const matching = state.providers.filter((p) => p.trade === state.trade);
-      return matching.length ? matching : SEED_PROVIDERS.filter((p) => p.trade === state.trade);
-    }
+    const tradeEl = document.getElementById("trade");
+    const bizTradeEl = document.getElementById("biz-trade");
+    const sqmEl = document.getElementById("sqm");
+    const quoteSummaryEl = document.getElementById("quote-summary");
 
     function computeQuote() {
-      const list = getFilteredProviders();
-      const provider = list[state.selectedProviderIndex] || list[0];
-      const sqm = Math.max(1, Number(el("sqmInput").value || 1));
-      const prep = Number(el("prepInput").value || 1);
-      const rawTotal = sqm * Number(provider.base_price_per_sqm) * prep;
-      const total = Math.round(Math.max(rawTotal, Number(provider.min_order_fee || 0)));
-      const quoteId = `FQ-${Date.now().toString(36).toUpperCase()}`;
-
-      state.lastQuote = {
-        quote_id: quoteId,
-        provider_id: provider.id || null,
-        trade: state.trade,
+      const trade = tradeEl.value;
+      const sqm = Math.max(1, Number(sqmEl.value || 1));
+      const rate = RATES[trade] || RATES.synthetic_grass;
+      const calculated_price = Math.max(rate.min, sqm * rate.perSqm);
+      const quote = {
+        quote_id: `FQ-${Date.now()}`,
+        provider_id: null,
+        trade,
         sqm,
-        calculated_price: total,
-        params: {
-          area: el("areaInput").value,
-          prep,
-          provider_name: provider.business_name
-        }
+        calculated_price,
+        params: { rate_per_sqm: rate.perSqm, min_order_fee: rate.min }
       };
-
-      el("quoteMeta").textContent = `מזהה הצעה: ${quoteId} • ${provider.business_name}`;
-      el("calculatedPrice").textContent = `₪${total.toLocaleString("he-IL")}`;
-      if (!el("coQuoteId").value) el("coQuoteId").value = quoteId;
+      window.currentQuote = quote;
+      quoteSummaryEl.textContent = `הערכת מחיר (${rate.label}): ₪${calculated_price.toLocaleString("he-IL")}`;
+      return quote;
     }
 
-    function renderProviders() {
-      const list = getFilteredProviders();
-      if (state.selectedProviderIndex >= list.length) state.selectedProviderIndex = 0;
-
-      const container = el("providersList");
-      container.innerHTML = "";
-
-      list.forEach((p, idx) => {
-        const div = document.createElement("div");
-        div.className = `provider-item ${idx === state.selectedProviderIndex ? "selected" : ""}`;
-        div.innerHTML = `
-          <div>
-            <strong>${p.business_name}</strong>
-            <div class="muted">${p.area} • ₪${p.base_price_per_sqm}/מ"ר • מינימום ₪${p.min_order_fee}</div>
-          </div>
-          <button type="button" class="${idx === state.selectedProviderIndex ? "" : "secondary"}">בחר</button>
-        `;
-        div.querySelector("button").addEventListener("click", () => {
-          state.selectedProviderIndex = idx;
-          renderProviders();
-          computeQuote();
-        });
-        container.appendChild(div);
-      });
-    }
-
-    // טאבים
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.trade = btn.dataset.trade;
-        state.selectedProviderIndex = 0;
-        document.querySelectorAll(".tab-btn").forEach((b) => {
-          b.classList.toggle("active", b === btn);
-          b.classList.toggle("secondary", b !== btn);
-        });
-        renderProviders();
-        computeQuote();
-      });
-    });
-
-    ["sqmInput", "areaInput", "prepInput"].forEach((id) => {
-      el(id).addEventListener("input", computeQuote);
-    });
-
-    // שליחת ליד
-    el("leadForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
+    tradeEl.addEventListener("change", () => {
+      bizTradeEl.value = tradeEl.value;
       computeQuote();
-      const list = getFilteredProviders();
-      const provider = list[state.selectedProviderIndex] || list[0];
-
-      const payload = {
-        quote: state.lastQuote,
-        lead: {
-          provider_id: provider?.id || null,
-          client_name: el("clientName").value.trim(),
-          client_phone: el("clientPhone").value.trim(),
-          notes: el("clientNotes").value.trim()
-        }
-      };
-
-      try {
-        if (window.FixQuoteAPI?.submitLead) {
-          const res = await window.FixQuoteAPI.submitLead(payload);
-          const isOffline = Array.isArray(res) && res[0]?.offline;
-          setMsg(
-            "leadStatus",
-            isOffline
-              ? "נשמר זמנית במכשיר (Offline fallback) — יסונכרן כשהחיבור יחזור."
-              : `הליד וצילום ההצעה (${state.lastQuote.quote_id}) נשמרו ב-Supabase!`,
-            isOffline ? "warn" : "ok"
-          );
-        } else {
-          const local = JSON.parse(localStorage.getItem("fq_pending_leads") || "[]");
-          local.push(payload);
-          localStorage.setItem("fq_pending_leads", JSON.stringify(local));
-          setMsg("leadStatus", "נשמר מקומית (API טרם נטען).", "warn");
-        }
-        e.target.reset();
-        computeQuote();
-      } catch (err) {
-        setMsg("leadStatus", `שגיאה בשליחה: ${err.message}`, "warn");
-      }
     });
-
-    // הוספת ספק
-    el("providerForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const providerData = {
-        business_name: el("bizName").value.trim(),
-        phone: el("bizPhone").value.trim(),
-        area: el("bizArea").value.trim(),
-        trade: el("bizTrade").value,
-        base_price_per_sqm: Number(el("bizBase").value),
-        min_order_fee: Number(el("bizMin").value),
-        status: "pending_review"
-      };
-
-      try {
-        if (window.FixQuoteAPI?.saveProvider) {
-          await window.FixQuoteAPI.saveProvider(providerData);
-          setMsg("providerStatus", "הבקשה נשלחה ל-Supabase בסטטוס pending_review.", "ok");
-        } else {
-          setMsg("providerStatus", "נשמר מקומית לבדיקה.", "warn");
-        }
-        e.target.reset();
-      } catch (err) {
-        setMsg("providerStatus", `שגיאה: ${err.message}`, "warn");
-      }
-    });
-
-    // Change Order
-    el("coForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const coPayload = {
-        co_code: `CO-${Date.now().toString(36).toUpperCase()}`,
-        quote_id: el("coQuoteId").value.trim() || state.lastQuote?.quote_id || null,
-        reason: el("coReason").value.trim(),
-        price_delta: Number(el("coDelta").value || 0)
-      };
-
-      try {
-        if (window.FixQuoteAPI?.createChangeOrder) {
-          await window.FixQuoteAPI.createChangeOrder(coPayload);
-          setMsg("coStatus", `Change Order (${coPayload.co_code}) תועד בהצלחה.`, "ok");
-        } else {
-          setMsg("coStatus", "API לא זמין — נסה שוב לאחר טעינת api.js.", "warn");
-        }
-        e.target.reset();
-        if (state.lastQuote) el("coQuoteId").value = state.lastQuote.quote_id;
-      } catch (err) {
-        setMsg("coStatus", `שגיאה בתיעוד: ${err.message}`, "warn");
-      }
-    });
-
-    // מודאלים (תקנון + צ'אט)
-    const toggleModal = (id, open) => {
-      const m = el(id);
-      m.classList.toggle("open", open);
-      m.setAttribute("aria-hidden", String(!open));
-    };
-    el("openTermsBtn").addEventListener("click", () => toggleModal("termsModal", true));
-    el("closeTermsBtn").addEventListener("click", () => toggleModal("termsModal", false));
-    el("openChatBtn").addEventListener("click", () => toggleModal("chatModal", true));
-    el("closeChatBtn").addEventListener("click", () => toggleModal("chatModal", false));
-
-    function sendChat() {
-      const input = el("chatInput");
-      const text = input.value.trim();
-      if (!text) return;
-      const log = el("chatLog");
-      log.innerHTML += `<div class="bubble user">${text}</div>`;
-      log.innerHTML += `<div class="bubble">המחיר מחושב לפי מ"ר × מקדם הכנה, עם רצפת מינימום הזמנה. חריגים מאושרים מראש ב-Change Order.</div>`;
-      input.value = "";
-      log.scrollTop = log.scrollHeight;
-    }
-    el("sendChatBtn").addEventListener("click", sendChat);
-    el("chatInput").addEventListener("keydown", (e) => { if (e.key === "Enter") sendChat(); });
-
-    // אתחול ראשוני
-    renderProviders();
+    sqmEl.addEventListener("input", computeQuote);
     computeQuote();
 
-    // סנכרון ספקים מאומתים מ-Supabase אחרי טעינת api.js
-    window.addEventListener("load", async () => {
-      if (!window.FixQuoteAPI?.getProviders) return;
+    function showStatus(el, type, text) {
+      el.className = `status ${type}`;
+      el.textContent = text;
+    }
+
+    document.getElementById("lead-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const form = e.currentTarget;
+      const btn = form.querySelector("button[type='submit']");
+      const statusEl = document.getElementById("lead-status");
+      const quote = computeQuote();
+      const lead = {
+        client_name: document.getElementById("client-name").value.trim(),
+        client_phone: document.getElementById("client-phone").value.trim(),
+        notes: document.getElementById("client-notes").value.trim()
+      };
+
+      btn.disabled = true;
       try {
-        const remote = await window.FixQuoteAPI.getProviders();
-        if (Array.isArray(remote) && remote.length > 0) {
-          state.providers = remote;
-          el("apiStatusBadge").textContent = "מחובר ל-Supabase (Verified)";
-          renderProviders();
+        const res = await FixQuoteAPI.submitLead({ quote, lead });
+        const isOffline = Array.isArray(res) && res[0]?.offline;
+
+        if (isOffline) {
+          showStatus(statusEl, "warn", "נשמר זמנית במכשיר (Offline fallback) — יסונכרן כשהחיבור יחזור.");
+        } else {
+          showStatus(statusEl, "ok", `נשמר בהצלחה ב-Supabase! מזהה הצעה: ${quote.quote_id}`);
+          form.reset();
+          bizTradeEl.value = tradeEl.value;
           computeQuote();
         }
-      } catch {
-        // נשאר עם SEED_PROVIDERS
+      } catch (err) {
+        console.error(err);
+        showStatus(statusEl, "warn", "שגיאה בשליחה — נשמר במצב גיבוי או נדרשת בדיקת חיבור.");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("provider-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const form = e.currentTarget;
+      const btn = form.querySelector("button[type='submit']");
+      const statusEl = document.getElementById("provider-status");
+      const selectedTrade = bizTradeEl.value;
+      const payload = {
+        business_name: document.getElementById("biz-name").value.trim(),
+        phone: document.getElementById("biz-phone").value.trim(),
+        area: document.getElementById("biz-area").value.trim(),
+        trade: selectedTrade,
+        base_price_per_sqm: RATES[selectedTrade]?.perSqm || 100,
+        min_order_fee: RATES[selectedTrade]?.min || 1500,
+        lead_time_days: 5
+      };
+
+      btn.disabled = true;
+      try {
+        const res = await FixQuoteAPI.saveProvider(payload);
+        const isOffline = Array.isArray(res) && res[0]?.saved_offline_at;
+
+        if (isOffline) {
+          showStatus(statusEl, "warn", "הבקשה נשמרה זמנית במכשיר (Offline fallback).");
+        } else {
+          showStatus(statusEl, "ok", "בקשת ההצטרפות נשלחה ל-Supabase וממתינה לאישור (pending_review).");
+          form.reset();
+          bizTradeEl.value = tradeEl.value;
+        }
+      } catch (err) {
+        console.error(err);
+        showStatus(statusEl, "warn", "שגיאה בשליחת הבקשה — נסה שוב או בדוק חיבור.");
+      } finally {
+        btn.disabled = false;
       }
     });
   </script>
-
-  <script type="module" src="./api.js"></script>
 </body>
 </html>
