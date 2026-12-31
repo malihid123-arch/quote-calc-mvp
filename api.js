@@ -1,145 +1,174 @@
-// api.js — חיבור FixQuote ל-Supabase עם גיבוי מקומי (localStorage)
-export const FQ_CONFIG = {
-  SUPABASE_URL: "https://dhwcvhutbppharrwjnmx.supabase.co",
-  SUPABASE_ANON_KEY: "sb_publishable_oAC8durqa8p5DSTPuycxfA_3B2uUzus"
+const SUPABASE_URL = "https://dhwcvhutbppharrwjnmx.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_oAC8durqa8p5DSTPuycxfA_3B2uUzus";
+
+const STORAGE_KEYS = {
+  leads: "fixquote_offline_leads_v1",
+  providers: "fixquote_offline_providers_v1"
 };
 
-const headers = () => ({
-  "Content-Type": "application/json",
-  apikey: FQ_CONFIG.SUPABASE_ANON_KEY,
-  Authorization: `Bearer ${FQ_CONFIG.SUPABASE_ANON_KEY}`,
-  Prefer: "return=representation"
-});
+function readOfflineQueue(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
 
-async function sbFetch(path, options = {}) {
-  if (!FQ_CONFIG.SUPABASE_ANON_KEY || FQ_CONFIG.SUPABASE_ANON_KEY === "PASTE_YOUR_ANON_KEY_HERE") {
-    throw new Error("Missing SUPABASE_ANON_KEY");
+function writeOfflineQueue(key, items) {
+  try {
+    localStorage.setItem(key, JSON.stringify(items));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+function enqueueOffline(key, record) {
+  const queue = readOfflineQueue(key);
+  const entry = {
+    ...record,
+    offline: true,
+    saved_offline_at: new Date().toISOString()
+  };
+  queue.push(entry);
+  writeOfflineQueue(key, queue);
+  return [entry];
+}
+
+async function supabaseRequest(table, { method = "GET", body = null, query = "", prefer = "" } = {}) {
+  const url = `${SUPABASE_URL}/rest/v1/${table}${query}`;
+  const headers = {
+    apikey: SUPABASE_PUBLISHABLE_KEY,
+    "Content-Type": "application/json"
+  };
+
+  if (prefer) {
+    headers.Prefer = prefer;
   }
 
-  const url = `${FQ_CONFIG.SUPABASE_URL}/rest/v1/${path}`;
   const res = await fetch(url, {
-    ...options,
-    headers: { ...headers(), ...(options.headers || {}) }
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined
   });
 
-  if (!res.ok) {
-    const errText = await res.text();
-    throw new Error(`Supabase error ${res.status}: ${errText}`);
+  const text = await res.text();
+  let data = null;
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = text;
+    }
   }
 
-  const text = await res.text();
-  return text ? JSON.parse(text) : null;
+  if (!res.ok) {
+    const err = new Error(`Supabase ${method} ${table} failed (${res.status})`);
+    err.status = res.status;
+    err.details = data;
+    throw err;
+  }
+
+  return data;
 }
 
 export const FixQuoteAPI = {
-  // שליפת ספקים מאומתים בלבד (status = 'verified')
-  async getProviders() {
-    try {
-      const data = await sbFetch("providers?select=*&status=eq.verified&order=created_at.desc");
-      if (Array.isArray(data) && data.length > 0) {
-        localStorage.setItem("fq_providers_cache", JSON.stringify(data));
-      }
-      return Array.isArray(data) ? data : [];
-    } catch (err) {
-      console.warn("FixQuoteAPI.getProviders fallback:", err.message);
-      try {
-        return JSON.parse(localStorage.getItem("fq_providers_cache") || "[]");
-      } catch {
-        return [];
-      }
-    }
-  },
-
-  // הוספת ספק חדש — נכנס תמיד כ-pending_review לבדיקה שלך
-  async saveProvider(provider) {
-    const payload = {
-      business_name: provider.business_name || provider.name,
-      phone: provider.phone,
-      area: provider.area,
-      trade: provider.trade,
-      base_price_per_sqm: Number(provider.base_price_per_sqm ?? provider.base),
-      min_order_fee: Number(provider.min_order_fee ?? provider.min ?? 0),
-      lead_time_days: Number(provider.lead_time_days ?? provider.eta ?? 3),
-      included: provider.included || "",
-      excluded: provider.excluded || "",
+  async saveProvider(payload) {
+    const record = {
+      business_name: payload.business_name,
+      phone: payload.phone,
+      area: payload.area,
+      trade: payload.trade,
+      base_price_per_sqm: payload.base_price_per_sqm ?? 100,
+      min_order_fee: payload.min_order_fee ?? 1500,
+      lead_time_days: payload.lead_time_days ?? 5,
       status: "pending_review"
     };
 
     try {
-      return await sbFetch("providers", {
+      const data = await supabaseRequest("providers", {
         method: "POST",
-        body: JSON.stringify(payload)
+        body: record,
+        prefer: "return=minimal"
       });
+      return Array.isArray(data) ? data : [record];
     } catch (err) {
-      console.warn("FixQuoteAPI.saveProvider fallback:", err.message);
-      const local = JSON.parse(localStorage.getItem("fq_pending_providers") || "[]");
-      local.push({ ...payload, saved_offline_at: new Date().toISOString() });
-      localStorage.setItem("fq_pending_providers", JSON.stringify(local));
-      return [payload];
+      console.error("[FixQuoteAPI.saveProvider]", err.status || err.message, err.details || "");
+      return enqueueOffline(STORAGE_KEYS.providers, record);
     }
   },
 
-  // שמירת צילום מצב (Snapshot) וליד חדש
   async submitLead({ quote, lead }) {
-    try {
-      if (quote && quote.quote_id) {
-        await sbFetch("quote_snapshots", {
-          method: "POST",
-          body: JSON.stringify({
-            quote_id: quote.quote_id,
-            provider_id: quote.provider_id || null,
-            trade: quote.trade,
-            sqm: Number(quote.sqm),
-            calculated_price: Number(quote.calculated_price),
-            params: quote.params || {}
-          })
-        });
-      }
+    const quoteId = quote?.quote_id || `FQ-${Date.now()}`;
 
-      return await sbFetch("leads", {
-        method: "POST",
-        body: JSON.stringify({
-          quote_id: quote?.quote_id || null,
-          provider_id: lead?.provider_id || quote?.provider_id || null,
-          client_name: lead?.client_name || "",
-          client_phone: lead?.client_phone || "",
-          notes: lead?.notes || "",
-          status: "new"
-        })
-      });
-    } catch (err) {
-      console.warn("FixQuoteAPI.submitLead fallback:", err.message);
-      const local = JSON.parse(localStorage.getItem("fq_pending_leads") || "[]");
-      local.push({ quote, lead, saved_offline_at: new Date().toISOString() });
-      localStorage.setItem("fq_pending_leads", JSON.stringify(local));
-      return [{ offline: true }];
-    }
-  },
+    const snapshotRecord = {
+      quote_id: quoteId,
+      provider_id: quote?.provider_id ?? null,
+      trade: quote?.trade,
+      sqm: Number(quote?.sqm),
+      calculated_price: Number(quote?.calculated_price),
+      params: quote?.params ?? {}
+    };
 
-  // יצירת Change Order לתיעוד פער בשטח לפני תחילת עבודה
-  async createChangeOrder({ co_code, quote_id, reason, price_delta = 0 }) {
-    const payload = {
-      co_code,
-      quote_id,
-      reason,
-      price_delta: Number(price_delta),
-      status: "pending_client_approval"
+    const leadRecord = {
+      quote_id: quoteId,
+      provider_id: quote?.provider_id ?? null,
+      client_name: lead?.client_name || "",
+      client_phone: lead?.client_phone || "",
+      notes: lead?.notes || "",
+      status: "new"
     };
 
     try {
-      return await sbFetch("change_orders", {
+      // 1. שמירת ה-Snapshot קודם (נדרש עבור ה-Foreign Key ב-leads)
+      await supabaseRequest("quote_snapshots", {
         method: "POST",
-        body: JSON.stringify(payload)
+        body: snapshotRecord,
+        prefer: "return=minimal"
       });
+
+      // 2. שמירת הליד ללא return=representation כדי שלא ייחסם אם אין SELECT על leads
+      await supabaseRequest("leads", {
+        method: "POST",
+        body: leadRecord,
+        prefer: "return=minimal"
+      });
+
+      return [{ ok: true, quote_id: quoteId }];
     } catch (err) {
-      console.warn("FixQuoteAPI.createChangeOrder fallback:", err.message);
-      const local = JSON.parse(localStorage.getItem("fq_pending_change_orders") || "[]");
-      local.push({ ...payload, saved_offline_at: new Date().toISOString() });
-      localStorage.setItem("fq_pending_change_orders", JSON.stringify(local));
-      return [{ ...payload, offline: true }];
+      console.error("[FixQuoteAPI.submitLead]", err.status || err.message, err.details || "");
+      return enqueueOffline(STORAGE_KEYS.leads, {
+        ...leadRecord,
+        snapshot: snapshotRecord
+      });
     }
+  },
+
+  async getVerifiedProviders(trade = null) {
+    const filter = trade
+      ? `?status=eq.verified&trade=eq.${encodeURIComponent(trade)}&order=business_name.asc`
+      : "?status=eq.verified&order=business_name.asc";
+
+    try {
+      const data = await supabaseRequest("providers", {
+        method: "GET",
+        query: filter
+      });
+      return Array.isArray(data) ? data : [];
+    } catch (err) {
+      console.error("[FixQuoteAPI.getVerifiedProviders]", err.status || err.message, err.details || "");
+      return [];
+    }
+  },
+
+  getOfflineQueues() {
+    return {
+      leads: readOfflineQueue(STORAGE_KEYS.leads),
+      providers: readOfflineQueue(STORAGE_KEYS.providers)
+    };
   }
 };
 
-// חשיפה גלובלית כדי ש-index.html יוכל לקרוא לזה בקלות
-window.FixQuoteAPI = FixQuoteAPI;
+if (typeof window !== "undefined") {
+  window.FixQuoteAPI = FixQuoteAPI;
+}
